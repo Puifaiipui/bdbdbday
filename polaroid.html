@@ -25,11 +25,11 @@
             max-width: 1120px;
             margin: 0 auto;
             min-height: 100vh;
-            padding: 84px 24px 64px;
+            padding: 72px 24px 64px;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            gap: 36px;
+            gap: 32px;
         }
 
         .header {
@@ -44,22 +44,22 @@
         }
 
         .header p {
-            margin: 24px 0 0;
+            margin: 22px 0 0;
             font-size: 13px;
             color: rgba(253, 248, 242, 0.78);
         }
 
         .status-note {
-            margin-top: 22px;
+            margin-top: 20px;
             font-size: 12px;
             color: #ffe8a8;
         }
 
-        /* เลย์เอาต์ซ้าย: กล้อง / ขวา: กองรูป */
+        /* เลย์เอาต์ซ้าย: กล้อง / ขวา: กองรูป (ชิดบนให้ฝั่งขวาสูงขึ้น) */
         .booth-grid {
             display: grid;
             grid-template-columns: minmax(320px, 390px) minmax(320px, 1fr);
-            align-items: center;
+            align-items: start;
             justify-content: center;
             gap: 36px;
             width: 100%;
@@ -69,7 +69,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
         }
 
         /* แฟลชตอนกดถ่าย */
@@ -96,39 +96,46 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 230px;
+            padding-top: 255px;
         }
 
         .eject-slot {
             position: absolute;
             top: 0;
-            width: 244px;
-            height: 256px;
+            width: 248px;
+            height: 292px;
             overflow: hidden;
             pointer-events: none;
-            z-index: 1;
+            z-index: 5;
         }
 
         .ejecting-polaroid {
             position: absolute;
             left: 50%;
-            bottom: -290px;
+            bottom: -310px;
             transform: translateX(-50%);
             width: 196px;
             background: #f9e4ec;
             border-radius: 8px;
             padding: 10px 10px 34px;
             box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
-            transition: bottom 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 1;
+            transition: bottom 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
         }
 
         .ejecting-polaroid.ejecting {
-            bottom: 8px;
+            bottom: 18px;
         }
 
         .ejecting-polaroid.done {
             opacity: 0;
-            transition: opacity 0.25s ease;
+        }
+
+        /* ปิด transition ตอนรีเซ็ตกลับไปซ่อนด้านล่าง เพื่อไม่ให้วิ่งย้อนกลับ */
+        .ejecting-polaroid.no-anim {
+            transition: none !important;
+            bottom: -310px !important;
+            opacity: 0 !important;
         }
 
         /* ตัวกล้องโพรารอยด์ */
@@ -344,7 +351,7 @@
 
         /* เฟรมโพรารอยด์สีชมพูอ่อน (ไม่มีข้อความ) */
         .polaroid-frame {
-            background: #ffffff;
+            background: #f9e4ec;
             border-radius: 8px;
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
             display: flex;
@@ -372,10 +379,11 @@
             display: block;
         }
 
-        /* ฝั่งขวา: กองรูปย่อขนาดเหมือนดราฟแรกๆ */
+        /* ฝั่งขวา: ขยับขึ้นสูงรับกับหัวข้อ */
         .tray-section {
             width: 100%;
             min-height: 460px;
+            margin-top: 12px;
             border-radius: 28px;
             padding: 28px 22px 32px;
             background: rgba(255, 255, 255, 0.03);
@@ -503,6 +511,7 @@
 
             .tray-section {
                 min-height: 260px;
+                margin-top: 0;
             }
         }
     </style>
@@ -522,7 +531,7 @@
             <div class="left-pane">
                 <div class="camera-rig">
                     <div class="eject-slot">
-                        <div class="ejecting-polaroid polaroid-frame" id="ejectingCard">
+                        <div class="ejecting-polaroid polaroid-frame no-anim" id="ejectingCard">
                             <div class="polaroid-photo" id="ejectPhoto"></div>
                         </div>
                     </div>
@@ -696,7 +705,6 @@
             canvas.height = photoH + padTop + padBottom;
             const ctx = canvas.getContext("2d");
 
-            // กรอบโพรารอยด์สีชมพูอ่อน (ไม่มีข้อความ)
             ctx.fillStyle = "#f9e4ec";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -738,11 +746,14 @@
             flash.classList.add("active");
             setTimeout(() => flash.classList.remove("active"), 130);
 
+            ejectingCard.classList.add("no-anim");
             ejectingCard.classList.remove("done", "ejecting");
             ejectPhoto.classList.remove("developed");
             ejectPhoto.innerHTML = `<img src="${payload.photoUrl}" alt="Polaroid" />`;
 
             requestAnimationFrame(() => {
+                ejectingCard.offsetHeight;
+                ejectingCard.classList.remove("no-anim");
                 requestAnimationFrame(() => {
                     ejectingCard.classList.add("ejecting");
                     setTimeout(() => ejectPhoto.classList.add("developed"), 180);
@@ -763,8 +774,10 @@
                 });
                 photoTray.prepend(card);
 
+                // เฟดหายไปเฉยๆ ไม่วิ่งย้อนกลับลงช่อง
                 ejectingCard.classList.add("done");
                 setTimeout(() => {
+                    ejectingCard.classList.add("no-anim");
                     ejectingCard.classList.remove("ejecting", "done");
                     ejectPhoto.classList.remove("developed");
                     busy = false;
