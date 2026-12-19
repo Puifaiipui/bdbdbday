@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Heart Gallery & Calendar Collage</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: radial-gradient(circle at 50% 20%, #261b26, #111420 75%);
+            color: #fdf8f2;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            overflow-x: hidden;
+        }
+
+        .app {
+            max-width: 920px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 28px 20px 44px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .topbar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .title-group h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .title-group p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: rgba(253, 248, 242, 0.72);
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fdf8f2;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        button.active {
+            background: #f4c95d;
+            color: #1b1420;
+            border-color: #f4c95d;
+        }
+
+        button.primary {
+            background: rgba(244, 201, 93, 0.18);
+            border-color: rgba(244, 201, 93, 0.7);
+            color: #fff3cf;
+        }
+
+        /* เวทีจัดพิกัด (ใช้ร่วมกันทั้งโหมดหัวใจและปฏิทิน) */
+        .stage-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 660px;
+            height: 520px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+
+        /* เลเยอร์หัวข้อปฏิทิน (โชว์เฉพาะโหมด calendar) */
+        .calendar-header {
+            position: absolute;
+            top: 22px;
+            left: 24px;
+            right: 24px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .stage-wrap.mode-calendar .calendar-header {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .calendar-month {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #f4c95d;
+        }
+
+        .calendar-sub {
+            font-size: 12px;
+            color: rgba(253, 248, 242, 0.68);
+        }
+
+        /* การ์ดรูปที่คำนวณพิกัดด้วย transform */
+        .photo-node {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--card-w, 86px);
+            height: var(--card-h, 98px);
+            margin: calc(var(--card-h, 98px) / -2) 0 0 calc(var(--card-w, 86px) / -2);
+            border-radius: 14px;
+            padding: 5px 5px 18px;
+            background: #fbf6ee;
+            color: #241922;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(var(--rot, 0deg)) scale(var(--sc, 1));
+            transition:
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+                width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s ease;
+            will-change: transform;
+            z-index: 3;
+        }
+
+        .photo-node:hover {
+            box-shadow: 0 18px 34px rgba(244, 201, 93, 0.28);
+            z-index: 10;
+        }
+
+        .photo-art {
+            width: 100%;
+            height: 100%;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            background: var(--bg, linear-gradient(135deg, #d97b93, #7a4b76));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-day {
+            position: absolute;
+            bottom: 3px;
+            left: 7px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #3a2630;
+        }
+
+        /* Lightbox ดูรายใบ */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 11, 18, 0.78);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox-card {
+            width: min(380px, 100%);
+            background: #fbf6ee;
+            color: #1f1722;
+            border-radius: 22px;
+            padding: 16px 16px 22px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+
+        .lightbox-art {
+            height: 240px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+
+        .lightbox-title {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .lightbox-note {
+            margin: 0 0 16px;
+            font-size: 14px;
+            color: #534252;
+        }
+
+        .lightbox-card button {
+            background: #1f1722;
+            color: #fbf6ee;
+            border-color: #1f1722;
+        }
+
+        @media (max-width: 600px) {
+            .stage-wrap {
+                height: 470px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div class="title-group">
+                <h1>Our Memory Map</h1>
+                <p>รวมรูปเป็นหัวใจก่อน แล้วค่อยสลับเป็นคอลลาจปฏิทิน — แตะรูปเพื่อดูรายใบ</p>
+            </div>
+            <div class="controls">
+                <button type="button" id="btnHeart" class="active">โหมดหัวใจ</button>
+                <button type="button" id="btnCalendar">คอลลาจปฏิทิน</button>
+                <button type="button" id="btnNext" class="primary">ไปซีนถัดไป →</button>
+            </div>
+        </header>
+
+        <section class="stage-wrap mode-heart" id="stageWrap" aria-label="แกลเลอรีหัวใจและคอลลาจปฏิทิน">
+            <div class="calendar-header">
+                <span class="calendar-month">DECEMBER · 22</span>
+                <span class="calendar-sub">Tap any memory frame</span>
+            </div>
+        </section>
+    </main>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+        <div class="lightbox-card">
+            <div class="lightbox-art" id="lbArt">♡</div>
+            <h2 class="lightbox-title" id="lbTitle">Memory</h2>
+            <p class="lightbox-note" id="lbNote"></p>
+            <button type="button" id="lbClose">ปิด</button>
+        </div>
+    </div>
+
+    <script>
+        // เปลี่ยนรูป/ข้อความ/วันที่ตรงนี้ได้ (สามารถใส่ <img> แทน gradient ได้ในอนาคต)
+        const MEMORIES = [
+            { day: "01", emoji: "☕", title: "First Coffee", note: "กาแฟแก้วแรกที่นั่งคุยกันยาวจนลืมเวลา", bg: "linear-gradient(135deg, #c97b84, #7d4e57)" },
+            { day: "04", emoji: "🎟️", title: "First Concert", note: "บัตรใบแรกที่เก็บไว้ในกระเป๋า", bg: "linear-gradient(135deg, #7c98d6, #42568a)" },
+            { day: "07", emoji: "🍜", title: "Late Dinner", note: "มื้อดึกหลังเลิกงาน/เลิกเรียน", bg: "linear-gradient(135deg, #e09f68, #9b5b3b)" },
+            { day: "09", emoji: "🎬", title: "Movie Night", note: "รอบสุดท้ายที่แทบไม่มีคนอื่นในโรง", bg: "linear-gradient(135deg, #9d81c9, #54417a)" },
+            { day: "11", emoji: "📸", title: "Photo Booth", note: "สี่ช่องที่ยิ้มไม่เหมือนกันสักรูป", bg: "linear-gradient(135deg, #e38ca8, #9e4f6e)" },
+            { day: "14", emoji: "🌧️", title: "Rainy Walk", note: "ร่มคันเดียวกับรองเท้าเปียกนิดหน่อย", bg: "linear-gradient(135deg, #6ba3be, #355c7d)" },
+            { day: "16", emoji: "🍰", title: "Sweet Break", note: "เค้กชิ้นเล็กๆ ที่แบ่งกันครึ่งหนึ่ง", bg: "linear-gradient(135deg, #e5b57c, #a86f44)" },
+            { day: "18", emoji: "🎧", title: "Shared Playlist", note: "เพลงเดิมที่เปิดวนซ้ำทั้งสัปดาห์", bg: "linear-gradient(135deg, #88a9c3, #4a657d)" },
+            { day: "20", emoji: "🛍️", title: "Little Hunt", note: "เดินดูของจุกจิกด้วยกัน", bg: "linear-gradient(135deg, #d4899f, #874762)" },
+            { day: "21", emoji: "✨", title: "Countdown", note: "คืนก่อนวันสำคัญ", bg: "linear-gradient(135deg, #c79a5b, #735128)" },
+            { day: "22", emoji: "🎂", title: "Special Day", note: "ไฮไลต์ของเดือนนี้", bg: "linear-gradient(135deg, #f0a868, #b5544d)" },
+            { day: "24", emoji: "🕯️", title: "Warm Lights", note: "ไฟประดับหน้าห้างตอนค่ำ", bg: "linear-gradient(135deg, #8e7cc3, #4b3d73)" },
+            { day: "26", emoji: "📖", title: "Scrapbook", note: "หน้าที่ยังเขียนไม่ครบ", bg: "linear-gradient(135deg, #76a5af, #3b636e)" },
+            { day: "28", emoji: "🧳", title: "Next Trip", note: "ปักหมุดทริปถัดไปไว้แล้ว", bg: "linear-gradient(135deg, #d9826b, #8a4337)" },
+            { day: "30", emoji: "💌", title: "Year-End Note", note: "ขอบคุณที่อยู่ด้วยกันมาตลอด", bg: "linear-gradient(135deg, #a685b5, #5b4269)" },
+            { day: "31", emoji: "🎆", title: "New Chapter", note: "พร้อมเปิดหน้าใหม่ไปด้วยกัน", bg: "linear-gradient(135deg, #6b8cae, #2c3e59)" }
+        ];
+
+        const stageWrap = document.getElementById("stageWrap");
+        const btnHeart = document.getElementById("btnHeart");
+        const btnCalendar = document.getElementById("btnCalendar");
+        const btnNext = document.getElementById("btnNext");
+        const lightbox = document.getElementById("lightbox");
+
+        let currentMode = "heart";
+        const nodes = [];
+
+        // สร้างการ์ดรูปทั้งหมด
+        MEMORIES.forEach((item, idx) => {
+            const el = document.createElement("article");
+            el.className = "photo-node";
+            el.style.setProperty("--delay", `${idx * 28}ms`);
+            el.innerHTML = `
+      <div class="photo-art" style="background:${item.bg}">${item.emoji}</div>
+      <span class="photo-day">${item.day}</span>
+    `;
+            el.addEventListener("click", () => openLightbox(item));
+            stageWrap.appendChild(el);
+            nodes.push({ el, item, idx });
+        });
+
+        // Coordinate mapping 1: สมการหัวใจ
+        function getHeartCoords(i, total, width, height) {
+            const t = (i / total) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(
+                13 * Math.cos(t) -
+                5 * Math.cos(2 * t) -
+                2 * Math.cos(3 * t) -
+                Math.cos(4 * t)
+            );
+            const scaleX = width * 0.024;
+            const scaleY = height * 0.025;
+            return {
+                x: hx * scaleX,
+                y: hy * scaleY - 8,
+                rot: Math.sin(t * 2) * 7,
+                scale: 0.92,
+                w: width < 440 ? 64 : 78,
+                h: width < 440 ? 74 : 90
+            };
+        }
+
+        // Coordinate mapping 2: กริดปฏิทิน 4x4
+        function getCalendarCoords(i, width, height) {
+            const cols = 4;
+            const rows = 4;
+            const padX = 24;
+            const topOffset = 68;
+            const bottomPad = 20;
+            const gap = 10;
+
+            const usableW = width - padX * 2 - gap * (cols - 1);
+            const usableH = height - topOffset - bottomPad - gap * (rows - 1);
+            const cellW = usableW / cols;
+            const cellH = usableH / rows;
+
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+
+            const centerX = padX + col * (cellW + gap) + cellW / 2 - width / 2;
+            const centerY = topOffset + row * (cellH + gap) + cellH / 2 - height / 2;
+
+            return {
+                x: centerX,
+                y: centerY,
+                rot: 0,
+                scale: 1,
+                w: cellW,
+                h: cellH
+            };
+        }
+
+        function layoutNodes() {
+            const rect = stageWrap.getBoundingClientRect();
+            const total = nodes.length;
+
+            nodes.forEach(({ el, idx }) => {
+                const coords =
+                    currentMode === "heart"
+                        ? getHeartCoords(idx, total, rect.width, rect.height)
+                        : getCalendarCoords(idx, rect.width, rect.height);
+
+                el.style.setProperty("--card-w", `${coords.w}px`);
+                el.style.setProperty("--card-h", `${coords.h}px`);
+                el.style.setProperty("--tx", `${coords.x.toFixed(1)}px`);
+                el.style.setProperty("--ty", `${coords.y.toFixed(1)}px`);
+                el.style.setProperty("--rot", `${coords.rot.toFixed(1)}deg`);
+                el.style.setProperty("--sc", coords.scale);
+            });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            stageWrap.classList.toggle("mode-heart", mode === "heart");
+            stageWrap.classList.toggle("mode-calendar", mode === "calendar");
+            btnHeart.classList.toggle("active", mode === "heart");
+            btnCalendar.classList.toggle("active", mode === "calendar");
+            layoutNodes();
+        }
+
+        btnHeart.addEventListener("click", () => setMode("heart"));
+        btnCalendar.addEventListener("click", () => setMode("calendar"));
+
+        function openLightbox(item) {
+            document.getElementById("lbArt").style.background = item.bg;
+            document.getElementById("lbArt").textContent = item.emoji;
+            document.getElementById("lbTitle").textContent = `Day ${item.day} · ${item.title}`;
+            document.getElementById("lbNote").textContent = item.note;
+            lightbox.classList.add("open");
+        }
+
+        document.getElementById("lbClose").addEventListener("click", () => lightbox.classList.remove("open"));
+        lightbox.addEventListener("click", (e) => {
+            if (e.target === lightbox) lightbox.classList.remove("open");
+        });
+
+        // จุดเชื่อมเข้าซีนถัดไป (สมุดสไปรัลพลิกหน้า)
+        btnNext.addEventListener("click", () => {
+            document.dispatchEvent(new CustomEvent("scene:next", { detail: { from: "heart-calendar" } }));
+            alert("พร้อมต่อซีนถัดไป: สมุดสไปรัลพลิกหน้า (ผูก event scene:next ได้เลย)");
+        });
+
+        window.addEventListener("resize", layoutNodes);
+        requestAnimationFrame(layoutNodes);
+    </script>
+</body>
+
+</html>
