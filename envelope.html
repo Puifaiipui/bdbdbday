@@ -31,11 +31,18 @@
             gap: 22px;
             padding: 24px;
             perspective: 1400px;
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .stage.leaving {
+            opacity: 0;
+            transform: translateY(-16px) scale(0.97);
+            pointer-events: none;
         }
 
         .hint {
             font-size: 14px;
-            color: rgba(253, 248, 242, 0.82);
+            color: rgba(253, 248, 242, 0.84);
             letter-spacing: 0.3px;
             transition: opacity 0.35s ease;
             text-align: center;
@@ -53,8 +60,7 @@
             transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .envelope-wrap.is-open,
-        .envelope-wrap.is-closing {
+        .envelope-wrap.is-open {
             transform: translateY(68px);
         }
 
@@ -84,7 +90,7 @@
             pointer-events: none;
         }
 
-        /* กระดาษจดหมาย: อยู่หลังกระเป๋าหน้าซอง (z-index: 3) เสมอตอนอยู่ในซอง */
+        /* กระดาษจดหมาย: อยู่หลังกระเป๋าหน้าซอง (z-index: 3) ตอนอยู่ในซอง */
         .letter {
             position: absolute;
             left: 22px;
@@ -100,41 +106,21 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            overflow-y: auto;
+            overflow: hidden;
             transform: translateY(0);
             transition: transform 0.62s cubic-bezier(0.4, 0, 0.2, 1) 0s;
         }
 
-        /* ตอนเปิด: โผล่ขึ้นมาจากช่องซอง แต่ยังถูกขอบซองซ้าย-ขวา-ล่างโอบอยู่ */
         .envelope-wrap.is-open .letter {
+            cursor: pointer;
             transform: translateY(-138px);
             height: 265px;
             transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
                 height 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
         }
 
-        /* ตอนกำลังปิด: มุดกลับลงซองให้สุดก่อนฝาพับปิด */
-        .envelope-wrap.is-closing .letter {
-            transform: translateY(0);
-            height: 235px;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0s,
-                height 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0s;
-        }
-
-        /* โหมดดึงออกมาอ่านเต็มใบ (แยกชั้นทับซองชั่วคราว) */
-        .letter.pulled {
-            z-index: 20;
-            left: 50%;
-            right: auto;
-            top: 50%;
-            width: min(430px, 92vw);
-            height: min(460px, 72vh);
-            transform: translate(-50%, -62%) !important;
-            border-radius: 16px;
-            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
-            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.45s ease,
-                height 0.45s ease !important;
+        .envelope-wrap.is-open .letter:hover {
+            box-shadow: 0 14px 32px rgba(244, 201, 93, 0.28);
         }
 
         .letter-title {
@@ -159,7 +145,21 @@
             text-align: right;
         }
 
-        /* พับซ้าย-ขวา-ล่าง (บังกระดาษด้านหน้าจริง) */
+        .letter-tap-hint {
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #8c4a5c;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .envelope-wrap.is-open .letter-tap-hint {
+            opacity: 1;
+        }
+
+        /* พับซ้าย-ขวา-ล่าง */
         .env-front {
             position: absolute;
             inset: 0;
@@ -202,19 +202,12 @@
             transform: rotateX(0deg);
             z-index: 8;
             pointer-events: none;
-            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.56s;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
         }
 
         .envelope-wrap.is-open .env-flap {
             transform: rotateX(180deg);
             z-index: 2;
-            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
-        }
-
-        .envelope-wrap.is-closing .env-flap {
-            transform: rotateX(0deg);
-            z-index: 8;
-            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.56s;
         }
 
         /* ตราครั่งทอง */
@@ -252,8 +245,11 @@
             border: 1.5px solid rgba(92, 56, 16, 0.45);
         }
 
-        .envelope-wrap.is-open .wax-seal,
-        .envelope-wrap.is-closing .wax-seal {
+        .wax-seal:hover {
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+
+        .envelope-wrap.is-open .wax-seal {
             animation: none;
             opacity: 0;
             transform: translate(-50%, -50%) scale(0.65);
@@ -272,39 +268,137 @@
             }
         }
 
-        .after-actions {
+        /* ปุ่มไปหน้าถ่ายรูปโพรารอยด์ */
+        .next-dock {
             position: fixed;
-            bottom: 28px;
-            display: flex;
-            gap: 10px;
+            bottom: 30px;
             opacity: 0;
             pointer-events: none;
-            transform: translateY(12px);
-            transition: opacity 0.4s ease, transform 0.4s ease;
-            z-index: 30;
+            transform: translateY(14px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            z-index: 25;
         }
 
-        .after-actions.show {
+        .next-dock.show {
             opacity: 1;
             pointer-events: auto;
             transform: translateY(0);
         }
 
-        .btn-action {
-            padding: 10px 20px;
+        .next-dock.leaving {
+            opacity: 0;
+            transform: translateY(18px);
+            pointer-events: none;
+        }
+
+        .capture-btn {
+            padding: 13px 26px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            background: rgba(255, 255, 255, 0.12);
-            color: #fdf8f2;
-            font-size: 13px;
-            font-weight: 600;
+            border: 1.5px solid rgba(244, 201, 93, 0.8);
+            background: linear-gradient(135deg, rgba(255, 158, 187, 0.25), rgba(244, 201, 93, 0.28));
+            color: #fff7e2;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .capture-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 18px 38px rgba(244, 201, 93, 0.26);
+        }
+
+        /* ป๊อปอัปหน้าจดหมายเต็มใบ */
+        .letter-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 18, 0.82);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 120;
+        }
+
+        .letter-modal.open {
+            display: flex;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .letter-sheet {
+            position: relative;
+            width: min(460px, 94vw);
+            max-height: min(600px, 84vh);
+            overflow-y: auto;
+            border-radius: 22px;
+            background: #fbf5ec;
+            color: #2b1d22;
+            padding: 30px 26px 26px;
+            box-shadow: 0 32px 85px rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(184, 135, 59, 0.45);
+            animation: popSheet 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes popSheet {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .sheet-close {
+            position: sticky;
+            float: right;
+            top: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(110, 28, 48, 0.12);
+            color: #6e1c30;
+            font-size: 20px;
+            line-height: 1;
             cursor: pointer;
         }
 
-        .btn-action.primary {
-            background: rgba(244, 201, 93, 0.22);
-            border-color: rgba(244, 201, 93, 0.75);
-            color: #fff3cf;
+        .sheet-title {
+            margin: 0 0 14px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #6e1c30;
+        }
+
+        .sheet-text {
+            font-size: 15px;
+            line-height: 1.82;
+            color: #3a2a30;
+            white-space: pre-line;
+        }
+
+        .sheet-sign {
+            margin-top: 20px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #6e1c30;
+            text-align: right;
         }
 
         @media (max-width: 480px) {
@@ -321,13 +415,13 @@
 </head>
 
 <body>
-    <main class="stage">
+    <main class="stage" id="stage">
         <div class="hint" id="hintText">แตะที่ตราครั่งทองเพื่อเปิดจดหมาย 💌</div>
 
         <div class="envelope-wrap" id="envelopeWrap">
             <div class="env-back"></div>
 
-            <article class="letter" id="letter">
+            <article class="letter" id="letter" role="button" tabindex="0" aria-label="กดเพื่ออ่านจดหมายเต็มใบ">
                 <div>
                     <h2 class="letter-title">ถึงคนพิเศษ 🎂</h2>
                     <div class="letter-text">
@@ -337,7 +431,10 @@
                         ขอให้สุขภาพแข็งแรง การเรียน/งานราบรื่นทุกอย่าง และมีรอยยิ้มเยอะๆ ในทุกวันเลยนะ ✨
                     </div>
                 </div>
-                <div class="letter-sign">— จาก ฝ้าย 💖</div>
+                <div>
+                    <div class="letter-sign">— จาก ฝ้าย 💖</div>
+                    <div class="letter-tap-hint">แตะที่จดหมายเพื่อเปิดอ่านเต็มใบ</div>
+                </div>
             </article>
 
             <div class="env-front"></div>
@@ -346,64 +443,82 @@
 
             <button type="button" class="wax-seal" id="waxSeal" aria-label="กดเพื่อเปิดจดหมาย">♥</button>
         </div>
-
-        <div class="after-actions" id="afterActions">
-            <button type="button" class="btn-action primary" id="pullBtn">ดึงออกมาอ่าน</button>
-            <button type="button" class="btn-action" id="closeEnvBtn">พับเก็บใส่ซอง</button>
-        </div>
     </main>
 
+    <div class="next-dock" id="nextDock">
+        <button type="button" class="capture-btn" id="captureBtn">📸 let's capture our memory</button>
+    </div>
+
+    <div class="letter-modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="letter-sheet" id="letterSheet">
+            <button type="button" class="sheet-close" id="sheetClose" aria-label="ปิดหน้าจดหมาย">×</button>
+            <h2 class="sheet-title" id="sheetTitle">ถึงคนพิเศษ 🎂</h2>
+            <div class="sheet-text" id="sheetText"></div>
+            <div class="sheet-sign">— จาก ฝ้าย 💖</div>
+        </div>
+    </div>
+
     <script>
+        const POLAROID_URL = "./polaroid.html";
+
+        const stage = document.getElementById("stage");
         const envelopeWrap = document.getElementById("envelopeWrap");
         const letter = document.getElementById("letter");
         const waxSeal = document.getElementById("waxSeal");
         const hintText = document.getElementById("hintText");
-        const afterActions = document.getElementById("afterActions");
-        const pullBtn = document.getElementById("pullBtn");
-        const closeEnvBtn = document.getElementById("closeEnvBtn");
+        const nextDock = document.getElementById("nextDock");
+        const captureBtn = document.getElementById("captureBtn");
 
-        let busy = false;
-        let pulled = false;
-        let closeTimer = null;
+        const letterModal = document.getElementById("letterModal");
+        const sheetText = document.getElementById("sheetText");
+        const sheetClose = document.getElementById("sheetClose");
+
+        let isOpened = false;
 
         waxSeal.addEventListener("click", () => {
-            if (busy) return;
-            busy = true;
-            clearTimeout(closeTimer);
-
-            envelopeWrap.classList.remove("is-closing");
+            if (isOpened) return;
+            isOpened = true;
             envelopeWrap.classList.add("is-open");
             hintText.classList.add("hide");
 
             setTimeout(() => {
-                afterActions.classList.add("show");
-                busy = false;
-            }, 1050);
+                nextDock.classList.add("show");
+            }, 950);
         });
 
-        pullBtn.addEventListener("click", () => {
-            pulled = !pulled;
-            letter.classList.toggle("pulled", pulled);
-            pullBtn.textContent = pulled ? "เสียบกลับเข้าซอง" : "ดึงออกมาอ่าน";
+        function openFullLetter() {
+            if (!isOpened) return;
+            sheetText.textContent = letter.querySelector(".letter-text").textContent.trim();
+            letterModal.classList.add("open");
+        }
+
+        letter.addEventListener("click", openFullLetter);
+        letter.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openFullLetter();
+            }
         });
 
-        closeEnvBtn.addEventListener("click", () => {
-            if (busy) return;
-            busy = true;
+        function closeFullLetter() {
+            letterModal.classList.remove("open");
+        }
 
-            pulled = false;
-            letter.classList.remove("pulled");
-            pullBtn.textContent = "ดึงออกมาอ่าน";
+        sheetClose.addEventListener("click", closeFullLetter);
+        letterModal.addEventListener("click", (e) => {
+            if (e.target === letterModal) closeFullLetter();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeFullLetter();
+        });
 
-            afterActions.classList.remove("show");
-            envelopeWrap.classList.remove("is-open");
-            envelopeWrap.classList.add("is-closing");
-
-            closeTimer = setTimeout(() => {
-                envelopeWrap.classList.remove("is-closing");
-                hintText.classList.remove("hide");
-                busy = false;
-            }, 1240);
+        captureBtn.addEventListener("click", () => {
+            closeFullLetter();
+            nextDock.classList.add("leaving");
+            stage.classList.add("leaving");
+            setTimeout(() => {
+                window.location.href = POLAROID_URL;
+            }, 520);
         });
     </script>
 </body>
