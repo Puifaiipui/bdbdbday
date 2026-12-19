@@ -268,48 +268,6 @@
             }
         }
 
-        /* ปุ่มไปหน้าถ่ายรูปโพรารอยด์ */
-        .next-dock {
-            position: fixed;
-            bottom: 30px;
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(14px);
-            transition: opacity 0.45s ease, transform 0.45s ease;
-            z-index: 25;
-        }
-
-        .next-dock.show {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translateY(0);
-        }
-
-        .next-dock.leaving {
-            opacity: 0;
-            transform: translateY(18px);
-            pointer-events: none;
-        }
-
-        .capture-btn {
-            padding: 13px 26px;
-            border-radius: 999px;
-            border: 1.5px solid rgba(244, 201, 93, 0.8);
-            background: linear-gradient(135deg, rgba(255, 158, 187, 0.25), rgba(244, 201, 93, 0.28));
-            color: #fff7e2;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .capture-btn:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 18px 38px rgba(244, 201, 93, 0.26);
-        }
-
         /* ป๊อปอัปหน้าจดหมายเต็มใบ */
         .letter-modal {
             position: fixed;
@@ -321,11 +279,17 @@
             justify-content: center;
             padding: 20px;
             z-index: 120;
+            transition: opacity 0.35s ease;
         }
 
         .letter-modal.open {
             display: flex;
             animation: fadeIn 0.22s ease;
+        }
+
+        .letter-modal.leaving {
+            opacity: 0;
+            pointer-events: none;
         }
 
         @keyframes fadeIn {
@@ -346,9 +310,11 @@
             border-radius: 22px;
             background: #fbf5ec;
             color: #2b1d22;
-            padding: 30px 26px 26px;
+            padding: 28px 26px 24px;
             box-shadow: 0 32px 85px rgba(0, 0, 0, 0.7);
             border: 2px solid rgba(184, 135, 59, 0.45);
+            display: flex;
+            flex-direction: column;
             animation: popSheet 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -367,6 +333,7 @@
         .sheet-close {
             position: sticky;
             float: right;
+            align-self: flex-end;
             top: 0;
             width: 34px;
             height: 34px;
@@ -377,10 +344,11 @@
             font-size: 20px;
             line-height: 1;
             cursor: pointer;
+            margin-bottom: 4px;
         }
 
         .sheet-title {
-            margin: 0 0 14px;
+            margin: 0 0 12px;
             font-size: 22px;
             font-weight: 800;
             color: #6e1c30;
@@ -394,11 +362,41 @@
         }
 
         .sheet-sign {
-            margin-top: 20px;
+            margin-top: 18px;
             font-size: 15px;
             font-weight: 800;
             color: #6e1c30;
             text-align: right;
+        }
+
+        /* ปุ่มเล็กๆ กึ่งกลางล่างสุดของหน้าจดหมายเต็ม */
+        .sheet-footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .capture-btn {
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(110, 28, 48, 0.35);
+            background: #6e1c30;
+            color: #fbf5ec;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(110, 28, 48, 0.25);
+            transition: transform 0.18s ease, background 0.2s ease;
+        }
+
+        .capture-btn:hover {
+            transform: translateY(-1px) scale(1.03);
+            background: #551222;
+        }
+
+        .capture-btn:active {
+            transform: scale(0.96);
         }
 
         @media (max-width: 480px) {
@@ -445,16 +443,15 @@
         </div>
     </main>
 
-    <div class="next-dock" id="nextDock">
-        <button type="button" class="capture-btn" id="captureBtn">📸 let's capture our memory</button>
-    </div>
-
     <div class="letter-modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div class="letter-sheet" id="letterSheet">
             <button type="button" class="sheet-close" id="sheetClose" aria-label="ปิดหน้าจดหมาย">×</button>
             <h2 class="sheet-title" id="sheetTitle">ถึงคนพิเศษ 🎂</h2>
             <div class="sheet-text" id="sheetText"></div>
             <div class="sheet-sign">— จาก ฝ้าย 💖</div>
+            <div class="sheet-footer">
+                <button type="button" class="capture-btn" id="captureBtn">📸 let's capture our memory</button>
+            </div>
         </div>
     </div>
 
@@ -466,7 +463,6 @@
         const letter = document.getElementById("letter");
         const waxSeal = document.getElementById("waxSeal");
         const hintText = document.getElementById("hintText");
-        const nextDock = document.getElementById("nextDock");
         const captureBtn = document.getElementById("captureBtn");
 
         const letterModal = document.getElementById("letterModal");
@@ -480,10 +476,6 @@
             isOpened = true;
             envelopeWrap.classList.add("is-open");
             hintText.classList.add("hide");
-
-            setTimeout(() => {
-                nextDock.classList.add("show");
-            }, 950);
         });
 
         function openFullLetter() {
@@ -513,12 +505,11 @@
         });
 
         captureBtn.addEventListener("click", () => {
-            closeFullLetter();
-            nextDock.classList.add("leaving");
+            letterModal.classList.add("leaving");
             stage.classList.add("leaving");
             setTimeout(() => {
                 window.location.href = POLAROID_URL;
-            }, 520);
+            }, 480);
         });
     </script>
 </body>
