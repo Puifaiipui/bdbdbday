@@ -130,20 +130,20 @@
             box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.25);
         }
 
+        /* ตัวเลขอยู่กับที่บนฐานล่าง มองทะลุผ่านรูใสได้ */
         .base-num {
             position: absolute;
-            width: 28px;
-            height: 28px;
-            margin: -14px 0 0 -14px;
+            width: 36px;
+            height: 36px;
+            margin: -18px 0 0 -18px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 15px;
-            color: #3a2329;
+            font-size: 16px;
+            color: #2b1d22;
             pointer-events: none;
-            z-index: 3;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            z-index: 1;
         }
 
         .dial-rotor {
@@ -165,16 +165,16 @@
             transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        /* รูวงกลมใสบนแผ่นหมุน */
         .finger-hole {
             position: absolute;
-            width: 38px;
-            height: 38px;
-            margin: -19px 0 0 -19px;
+            width: 40px;
+            height: 40px;
+            margin: -20px 0 0 -20px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #242b3d, #0f131d);
-            box-shadow:
-                inset 0 4px 8px rgba(0, 0, 0, 0.75),
-                0 0 0 2.5px rgba(255, 255, 255, 0.75);
+            background: transparent;
+            border: 2.5px solid rgba(58, 35, 41, 0.72);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
         }
 
         .finger-stop {
@@ -204,10 +204,10 @@
             align-items: center;
             justify-content: center;
             gap: 2px;
-            z-index: 5;
-            pointer-events: none;
             padding: 10px;
             text-align: center;
+            z-index: 5;
+            pointer-events: none;
         }
 
         .center-cap .code-label {
@@ -220,7 +220,7 @@
         }
 
         .center-cap .sub-label {
-            font-size: 10px;
+            font-size: 9px;
             letter-spacing: 1.4px;
             color: rgba(244, 201, 93, 0.85);
         }
@@ -268,7 +268,7 @@
 <body>
 
     <section class="scene lock-screen" id="lockScreen">
-        <div class="hint">ลากรูตัวเลขหมุนตามเข็มนาฬิกาไปชนก้านทอง (รหัส 2212)</div>
+        <div class="hint">ลากรูตัวเลขหมุนตามเข็มนาฬิกาไปชนก้านทอง </div>
 
         <div class="code-display" id="codeDisplay">
             <div class="digit-box"></div>
@@ -285,7 +285,6 @@
                 <span class="code-label">GUEST<br />PASSWORD</span>
                 <span class="sub-label">ROTARY</span>
             </div>
-
         </div>
 
         <div class="actions">
@@ -345,8 +344,7 @@
         function buildDial() {
             const size = dialBase.clientWidth || 294;
             const center = size / 2;
-            const holeRadius = size * 0.385;
-            const labelRadius = size * 0.468;
+            const holeRadius = size * 0.39;
             const digitAngles = {};
 
             dialBase.innerHTML = "";
@@ -357,23 +355,22 @@
                 const rad = (angleDeg * Math.PI) / 180;
                 digitAngles[num] = angleDeg;
 
-                const hx = center + holeRadius * Math.cos(rad);
-                const hy = center + holeRadius * Math.sin(rad);
-                const hole = document.createElement("div");
-                hole.className = "finger-hole";
-                hole.style.left = `${hx}px`;
-                hole.style.top = `${hy}px`;
-                hole.dataset.digit = num;
-                dialRotor.appendChild(hole);
+                const x = center + holeRadius * Math.cos(rad);
+                const y = center + holeRadius * Math.sin(rad);
 
-                const lx = center + labelRadius * Math.cos(rad);
-                const ly = center + labelRadius * Math.sin(rad);
                 const baseNum = document.createElement("div");
                 baseNum.className = "base-num";
                 baseNum.textContent = num;
-                baseNum.style.left = `${lx}px`;
-                baseNum.style.top = `${ly}px`;
+                baseNum.style.left = `${x}px`;
+                baseNum.style.top = `${y}px`;
                 dialBase.appendChild(baseNum);
+
+                const hole = document.createElement("div");
+                hole.className = "finger-hole";
+                hole.style.left = `${x}px`;
+                hole.style.top = `${y}px`;
+                hole.dataset.digit = num;
+                dialRotor.appendChild(hole);
             });
 
             return digitAngles;
