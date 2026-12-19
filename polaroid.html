@@ -22,13 +22,12 @@
         }
 
         .app {
-            max-width: 960px;
+            max-width: 1120px;
             margin: 0 auto;
             min-height: 100vh;
-            padding: 32px 20px 60px;
+            padding: 32px 20px 56px;
             display: flex;
             flex-direction: column;
-            align-items: center;
             gap: 26px;
         }
 
@@ -38,7 +37,7 @@
 
         .header h1 {
             margin: 0;
-            font-size: 23px;
+            font-size: 22px;
             font-weight: 800;
             letter-spacing: 0.3px;
         }
@@ -53,6 +52,21 @@
             margin-top: 8px;
             font-size: 12px;
             color: #ffe8a8;
+        }
+
+        /* เลย์เอาต์ซ้าย: กล้อง / ขวา: กองรูป */
+        .booth-grid {
+            display: grid;
+            grid-template-columns: minmax(310px, 400px) 1fr;
+            align-items: start;
+            gap: 32px;
+            width: 100%;
+        }
+
+        .left-pane {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         /* แฟลชตอนกดถ่าย */
@@ -74,18 +88,19 @@
         /* ชุดกล้อง + ช่องคายรูป */
         .camera-rig {
             position: relative;
-            width: min(368px, 92vw);
+            width: 100%;
+            max-width: 380px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 158px;
+            padding-top: 154px;
         }
 
         .eject-slot {
             position: absolute;
             top: 6px;
             width: 256px;
-            height: 180px;
+            height: 176px;
             overflow: hidden;
             pointer-events: none;
             z-index: 1;
@@ -169,6 +184,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             margin-bottom: 12px;
             z-index: 2;
         }
@@ -177,33 +193,42 @@
             padding: 6px 12px;
             border-radius: 999px;
             border: none;
-            background: rgba(38, 27, 34, 0.82);
+            background: rgba(38, 27, 34, 0.84);
             color: #fff6dc;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .flash-box {
-            width: 72px;
-            height: 32px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #2b3040, #12151e);
-            border: 2px solid #594e56;
+        .film-pills {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: 800;
-            color: #ffe8a8;
-            letter-spacing: 1px;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
-        /* จอ/เลนส์วิวไฟน์เดอร์สด */
+        .film-pill {
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(38, 27, 34, 0.22);
+            background: rgba(255, 255, 255, 0.72);
+            color: #3a2630;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .film-pill.active {
+            background: #6e1c30;
+            color: #fff6dc;
+            border-color: #6e1c30;
+        }
+
+        /* จอวิวไฟน์เดอร์สด + โทนฟิล์ม */
         .live-viewfinder {
             position: relative;
             width: 100%;
-            height: 190px;
+            height: 192px;
             border-radius: 18px;
             overflow: hidden;
             background: #121622;
@@ -218,10 +243,35 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: filter 0.25s ease;
         }
 
         .live-viewfinder video.mirrored {
             transform: scaleX(-1);
+        }
+
+        /* เกรนฟิล์มบางๆ + ขอบมืดนิดๆ */
+        .film-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle, transparent 58%, rgba(16, 10, 14, 0.34) 100%),
+                repeating-radial-gradient(circle at 20% 30%, rgba(255, 245, 230, 0.04) 0 1px, transparent 1px 3px);
+            mix-blend-mode: overlay;
+        }
+
+        /* โทนฟิล์ม 3 แบบ */
+        .tone-warm {
+            filter: contrast(1.06) sepia(0.28) saturate(1.14) brightness(1.03);
+        }
+
+        .tone-kodak {
+            filter: contrast(1.03) sepia(0.16) saturate(1.22) hue-rotate(-6deg) brightness(1.05);
+        }
+
+        .tone-cool {
+            filter: contrast(1.05) saturate(0.92) hue-rotate(12deg) brightness(1.01);
         }
 
         .cam-fallback {
@@ -318,16 +368,21 @@
             color: #3a2630;
         }
 
-        /* กองรูปที่ถ่ายสดแล้ว */
+        /* ฝั่งขวา: กองรูปโพรารอยด์ */
         .tray-section {
             width: 100%;
-            margin-top: 6px;
+            min-height: 460px;
+            border-radius: 28px;
+            padding: 24px 20px 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
         }
 
         .tray-label {
             font-size: 13px;
-            color: rgba(253, 248, 242, 0.72);
-            margin-bottom: 14px;
+            color: rgba(253, 248, 242, 0.76);
+            margin-bottom: 18px;
             text-align: center;
         }
 
@@ -339,7 +394,7 @@
         }
 
         .tray-card {
-            width: 192px;
+            width: 188px;
             background: #fbf5ec;
             color: #241922;
             border-radius: 12px;
@@ -357,7 +412,7 @@
         }
 
         .tray-card .polaroid-photo {
-            height: 148px;
+            height: 146px;
             filter: none;
         }
 
@@ -437,6 +492,16 @@
         #fallbackInput {
             display: none;
         }
+
+        @media (max-width: 860px) {
+            .booth-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tray-section {
+                min-height: 260px;
+            }
+        }
     </style>
 </head>
 
@@ -446,46 +511,55 @@
     <main class="app">
         <header class="header">
             <h1>Live Polaroid Booth 📸</h1>
-            <p>กดถ่ายณตอนนั้นเลย แล้วรอดูฟิล์มค่อยๆ ล้างชัดขึ้นจากกล้อง</p>
+            <p>กดถ่ายณตอนนั้นเลย แล้วรอดูฟิล์มค่อยๆ ล้างชัดขึ้นทางขวา</p>
             <div class="status-note" id="statusNote">กำลังขอสิทธิ์เปิดกล้อง...</div>
         </header>
 
-        <div class="camera-rig">
-            <div class="eject-slot">
-                <div class="ejecting-polaroid" id="ejectingCard">
-                    <div class="polaroid-photo" id="ejectPhoto"></div>
-                    <div class="polaroid-caption" id="ejectCaption"></div>
-                </div>
-            </div>
+        <section class="booth-grid">
+            <div class="left-pane">
+                <div class="camera-rig">
+                    <div class="eject-slot">
+                        <div class="ejecting-polaroid" id="ejectingCard">
+                            <div class="polaroid-photo" id="ejectPhoto"></div>
+                            <div class="polaroid-caption" id="ejectCaption"></div>
+                        </div>
+                    </div>
 
-            <div class="camera-body">
-                <div class="rainbow-stripe">
-                    <span></span><span></span><span></span><span></span><span></span>
-                </div>
+                    <div class="camera-body">
+                        <div class="rainbow-stripe">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
 
-                <div class="cam-top">
-                    <button type="button" class="switch-cam-btn" id="switchCamBtn">🔄 สลับกล้อง</button>
-                    <div class="flash-box">LIVE</div>
-                </div>
+                        <div class="cam-top">
+                            <button type="button" class="switch-cam-btn" id="switchCamBtn">🔄 สลับกล้อง</button>
+                            <div class="film-pills" id="filmPills">
+                                <button type="button" class="film-pill active" data-tone="tone-warm">Warm</button>
+                                <button type="button" class="film-pill" data-tone="tone-kodak">Kodak</button>
+                                <button type="button" class="film-pill" data-tone="tone-cool">Cool</button>
+                            </div>
+                        </div>
 
-                <div class="live-viewfinder">
-                    <video id="videoFeed" autoplay playsinline muted class="mirrored"></video>
-                    <div class="cam-fallback" id="camFallback">
-                        <span>ยังไม่ได้เปิดกล้องสด</span>
-                        <button type="button" class="switch-cam-btn" id="retryCamBtn">เปิดกล้องอีกครั้ง</button>
+                        <div class="live-viewfinder">
+                            <video id="videoFeed" autoplay playsinline muted class="mirrored tone-warm"></video>
+                            <div class="film-overlay"></div>
+                            <div class="cam-fallback" id="camFallback">
+                                <span>ยังไม่ได้เปิดกล้องสด</span>
+                                <button type="button" class="switch-cam-btn" id="retryCamBtn">เปิดกล้องอีกครั้ง</button>
+                            </div>
+                        </div>
+
+                        <div class="cam-bottom">
+                            <div class="counter-badge" id="counterBadge">ถ่ายแล้ว 0 ใบ</div>
+                            <button type="button" class="shutter-btn" id="shutterBtn">📸 กดถ่ายรูป</button>
+                        </div>
                     </div>
                 </div>
-
-                <div class="cam-bottom">
-                    <div class="counter-badge" id="counterBadge">ถ่ายแล้ว 0 ใบ</div>
-                    <button type="button" class="shutter-btn" id="shutterBtn">📸 กดถ่ายรูป</button>
-                </div>
             </div>
-        </div>
 
-        <section class="tray-section">
-            <div class="tray-label">รูปที่ถ่ายสดแล้ว (แตะดูขยายหรือดาวน์โหลดเก็บไว้ได้)</div>
-            <div class="photo-tray" id="photoTray"></div>
+            <section class="tray-section">
+                <div class="tray-label">รูปโพรารอยด์ที่ถ่ายสดแล้ว (แตะดูขยายหรือบันทึกรูปได้)</div>
+                <div class="photo-tray" id="photoTray"></div>
+            </section>
         </section>
     </main>
 
@@ -503,11 +577,18 @@
     </div>
 
     <script>
+        const TONE_FILTERS = {
+            "tone-warm": "contrast(1.06) sepia(0.28) saturate(1.14) brightness(1.03)",
+            "tone-kodak": "contrast(1.03) sepia(0.16) saturate(1.22) hue-rotate(-6deg) brightness(1.05)",
+            "tone-cool": "contrast(1.05) saturate(0.92) hue-rotate(12deg) brightness(1.01)"
+        };
+
         const videoFeed = document.getElementById("videoFeed");
         const camFallback = document.getElementById("camFallback");
         const statusNote = document.getElementById("statusNote");
         const switchCamBtn = document.getElementById("switchCamBtn");
         const retryCamBtn = document.getElementById("retryCamBtn");
+        const filmPills = Array.from(document.querySelectorAll(".film-pill"));
         const fallbackInput = document.getElementById("fallbackInput");
 
         const flash = document.getElementById("flash");
@@ -525,11 +606,21 @@
         const modalClose = document.getElementById("modalClose");
 
         let currentStream = null;
-        let facingMode = "user"; // "user" = กล้องหน้า, "environment" = กล้องหลัง
+        let facingMode = "user";
+        let currentTone = "tone-warm";
         let cameraReady = false;
         let shotCount = 0;
         let busy = false;
         let audioCtx = null;
+
+        filmPills.forEach((pill) => {
+            pill.addEventListener("click", () => {
+                currentTone = pill.dataset.tone;
+                filmPills.forEach((p) => p.classList.toggle("active", p === pill));
+                videoFeed.classList.remove("tone-warm", "tone-kodak", "tone-cool");
+                videoFeed.classList.add(currentTone);
+            });
+        });
 
         function playShutterSound() {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -591,11 +682,22 @@
             canvas.height = vh;
             const ctx = canvas.getContext("2d");
 
+            ctx.filter = TONE_FILTERS[currentTone] || "none";
             if (facingMode === "user") {
                 ctx.translate(vw, 0);
                 ctx.scale(-1, 1);
             }
             ctx.drawImage(videoFeed, 0, 0, vw, vh);
+
+            // ขอบมืดฟิล์มบางๆ
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.filter = "none";
+            const grad = ctx.createRadialGradient(vw / 2, vh / 2, vw * 0.25, vw / 2, vh / 2, vw * 0.72);
+            grad.addColorStop(0, "rgba(0,0,0,0)");
+            grad.addColorStop(1, "rgba(18,10,14,0.28)");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, vw, vh);
+
             return canvas.toDataURL("image/jpeg", 0.9);
         }
 
