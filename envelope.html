@@ -16,7 +16,9 @@
             margin: 0;
             min-height: 100%;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 25%, #2b1d2e, #101420 75%);
+            background:
+                radial-gradient(circle at 50% 22%, rgba(92, 24, 42, 0.45), rgba(16, 20, 32, 0.94) 72%),
+                repeating-linear-gradient(45deg, rgba(255, 245, 232, 0.02) 0 2px, transparent 2px 12px);
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
         }
@@ -28,149 +30,158 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 28px;
+            gap: 24px;
             padding: 24px;
-            perspective: 1200px;
+            perspective: 1400px;
         }
 
         .hint {
             font-size: 14px;
-            color: rgba(253, 248, 242, 0.8);
+            color: rgba(253, 248, 242, 0.85);
             letter-spacing: 0.3px;
             transition: opacity 0.4s ease;
+            text-align: center;
         }
 
         .hint.hide {
             opacity: 0;
         }
 
-        /* ตัวซองจดหมาย */
+        /* ตัวซองจดหมาย (ขยายใหญ่ขึ้น) */
         .envelope-wrap {
             position: relative;
-            width: min(360px, 90vw);
-            height: 240px;
-            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+            width: min(420px, 92vw);
+            height: 295px;
+            margin-top: 40px;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .envelope-wrap.opened {
-            transform: translateY(85px) scale(0.95);
+            transform: translateY(58px);
         }
 
-        /* ด้านหลังซอง */
+        /* ด้านหลังซอง (โทนเบอร์กันดี/ลูกไม้) */
         .env-back {
             position: absolute;
             inset: 0;
-            border-radius: 12px;
-            background: #d9c3a3;
-            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55);
+            border-radius: 16px;
+            background:
+                radial-gradient(circle at 50% 35%, #6e1c30, #3d0c19 85%);
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
             z-index: 1;
         }
 
-        /* กระดาษจดหมายด้านใน */
+        /* ลวดลายลูกไม้บางๆ บนซอง */
+        .env-back::after,
+        .env-front::before,
+        .env-front::after,
+        .env-bottom::after,
+        .env-flap::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(rgba(255, 224, 230, 0.14) 1.2px, transparent 1.2px),
+                radial-gradient(rgba(255, 224, 230, 0.09) 1.2px, transparent 1.2px);
+            background-size: 14px 14px;
+            background-position: 0 0, 7px 7px;
+            pointer-events: none;
+        }
+
+        /* กระดาษจดหมายด้านใน (ตอนเปิดจะโผล่จากซองแต่ยังอยู่ในซอง) */
         .letter {
             position: absolute;
-            left: 16px;
-            right: 16px;
-            top: 12px;
-            bottom: 12px;
-            border-radius: 14px;
-            background: #fffaf0;
+            left: 20px;
+            right: 20px;
+            top: 18px;
+            bottom: 18px;
+            border-radius: 12px 12px 6px 6px;
+            background: #fbf5ec;
             color: #2b1d22;
-            padding: 24px 22px 20px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            padding: 22px 22px 18px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
             z-index: 2;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             overflow: hidden;
-            transform: translateY(0) scale(0.96);
-            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.9s ease,
-                opacity 0.5s ease;
+            transform: translateY(0);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
         }
 
-        /* ตอนซองเปิด จดหมายพุ่งขึ้นและขยายเต็มให้อ่าน */
         .envelope-wrap.opened .letter {
-            z-index: 10;
+            z-index: 3;
             overflow-y: auto;
-            transform: translateY(-135px) scale(1.06);
-            min-height: 360px;
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+            transform: translateY(-138px);
+            height: 330px;
         }
 
         .letter-title {
-            margin: 0 0 10px;
+            margin: 0 0 8px;
             font-size: 18px;
             font-weight: 800;
-            color: #8c2d3b;
+            color: #6e1c30;
         }
 
         .letter-text {
             font-size: 14px;
-            line-height: 1.7;
+            line-height: 1.65;
             color: #3a2a30;
             white-space: pre-line;
         }
 
         .letter-sign {
-            margin-top: 14px;
+            margin-top: 12px;
             font-size: 14px;
             font-weight: 700;
-            color: #8c2d3b;
+            color: #6e1c30;
             text-align: right;
         }
 
-        /* พับซ้าย-ขวา-ล่าง (หน้าซอง) */
+        /* พับซ้าย-ขวา (ขอบชนกันพอดี) */
         .env-front {
             position: absolute;
             inset: 0;
-            border-radius: 12px;
+            border-radius: 16px;
             overflow: hidden;
             z-index: 4;
             pointer-events: none;
         }
 
         .env-front::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: #eddcc4;
-            clip-path: polygon(0 0, 50% 54%, 0 100%);
+            clip-path: polygon(0 0, 50% 53%, 0 100%);
+            background-color: #541222;
         }
 
         .env-front::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: #e6d2b5;
-            clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+            clip-path: polygon(100% 0, 50% 53%, 100% 100%);
+            background-color: #490e1c;
         }
 
+        /* พับล่าง */
         .env-bottom {
             position: absolute;
             inset: 0;
-            border-radius: 12px;
-            background: #f4e7d3;
-            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            background: #611528;
+            clip-path: polygon(0 100%, 50% 47%, 100% 100%);
             z-index: 5;
             pointer-events: none;
-            filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.08));
         }
 
-        /* ฝาซองด้านบน (พับเปิด 3D) */
+        /* ฝาซองด้านบน (ขอบเสมอกับกรอบซองเป๊ะ) */
         .env-flap {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 58%;
-            background: #ebd7bc;
-            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            inset: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #771f35;
+            clip-path: polygon(0 0, 100% 0, 50% 56%);
             transform-origin: top center;
             transform: rotateX(0deg);
-            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 6;
-            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.16));
             pointer-events: none;
         }
 
@@ -179,23 +190,23 @@
             z-index: 1;
         }
 
-        /* ตราครั่งสีแดง (ปุ่มกด) */
+        /* ตราครั่งทอง */
         .wax-seal {
             position: absolute;
             left: 50%;
-            top: 52%;
+            top: 55%;
             transform: translate(-50%, -50%);
-            width: 68px;
-            height: 68px;
+            width: 74px;
+            height: 74px;
             border-radius: 50%;
             border: none;
-            background: radial-gradient(circle at 35% 30%, #c93b4b, #7d1725 78%);
+            background: radial-gradient(circle at 32% 28%, #f2d399, #b8873b 78%);
             box-shadow:
-                0 8px 18px rgba(0, 0, 0, 0.4),
-                inset 0 2px 5px rgba(255, 255, 255, 0.28),
-                inset 0 -4px 8px rgba(45, 5, 10, 0.55);
-            color: #f9d9dc;
-            font-size: 24px;
+                0 10px 22px rgba(0, 0, 0, 0.45),
+                inset 0 2px 5px rgba(255, 255, 255, 0.45),
+                inset 0 -4px 8px rgba(72, 44, 10, 0.55);
+            color: #5c3810;
+            font-size: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -208,13 +219,13 @@
         .wax-seal::before {
             content: "";
             position: absolute;
-            inset: 6px;
+            inset: 7px;
             border-radius: 50%;
-            border: 1.5px solid rgba(255, 220, 224, 0.45);
+            border: 1.5px solid rgba(92, 56, 16, 0.45);
         }
 
         .wax-seal:hover {
-            transform: translate(-50%, -50%) scale(1.08);
+            transform: translate(-50%, -50%) scale(1.07);
         }
 
         .wax-seal:active {
@@ -232,22 +243,21 @@
 
             0%,
             100% {
-                box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(201, 59, 75, 0.45);
+                box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(218, 176, 96, 0.42);
             }
 
             50% {
-                box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), 0 0 0 12px rgba(201, 59, 75, 0);
+                box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 0 0 12px rgba(218, 176, 96, 0);
             }
         }
 
-        /* ปุ่มเก็บซอง/เปิดดูใหม่ */
         .after-actions {
             position: fixed;
             bottom: 28px;
             opacity: 0;
             pointer-events: none;
             transform: translateY(12px);
-            transition: opacity 0.5s ease 0.6s, transform 0.5s ease 0.6s;
+            transition: opacity 0.5s ease 0.65s, transform 0.5s ease 0.65s;
         }
 
         .after-actions.show {
@@ -257,10 +267,10 @@
         }
 
         .btn-close-env {
-            padding: 10px 20px;
+            padding: 10px 22px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.12);
             color: #fdf8f2;
             font-size: 13px;
             font-weight: 600;
@@ -269,12 +279,12 @@
 
         @media (max-width: 480px) {
             .envelope-wrap {
-                height: 220px;
+                height: 265px;
             }
 
             .envelope-wrap.opened .letter {
-                transform: translateY(-120px) scale(1.02);
-                min-height: 330px;
+                transform: translateY(-118px);
+                height: 295px;
             }
         }
     </style>
@@ -282,12 +292,11 @@
 
 <body>
     <main class="stage">
-        <div class="hint" id="hintText">แตะที่ตราครั่งสีแดงเพื่อเปิดจดหมาย 💌</div>
+        <div class="hint" id="hintText">แตะที่ตราครั่งทองเพื่อเปิดจดหมาย 💌</div>
 
         <div class="envelope-wrap" id="envelopeWrap">
             <div class="env-back"></div>
 
-            <!-- กระดาษจดหมาย (แก้ข้อความตรงนี้ได้ตามใจเลย) -->
             <article class="letter" id="letter">
                 <div>
                     <h2 class="letter-title">ถึงคนพิเศษ 🎂</h2>
