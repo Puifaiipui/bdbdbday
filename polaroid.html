@@ -96,14 +96,14 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 156px;
+            padding-top: 168px;
         }
 
         .eject-slot {
             position: absolute;
-            top: 6px;
+            top: 4px;
             width: 244px;
-            height: 178px;
+            height: 192px;
             overflow: hidden;
             pointer-events: none;
             z-index: 1;
@@ -112,13 +112,13 @@
         .ejecting-polaroid {
             position: absolute;
             left: 50%;
-            bottom: -290px;
+            bottom: -320px;
             transform: translateX(-50%);
-            width: 214px;
+            width: 206px;
             background: #fbf5ec;
             color: #241922;
             border-radius: 6px;
-            padding: 12px 12px 44px;
+            padding: 11px 11px 42px;
             box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
             transition: bottom 1.15s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -148,7 +148,6 @@
             overflow: hidden;
         }
 
-        /* แถบสีเรโทรอยู่ภายในกรอบกล้อง กึ่งกลางพอดี */
         .rainbow-stripe {
             position: absolute;
             left: 0;
@@ -230,16 +229,18 @@
             border-color: #6e1c30;
         }
 
-        /* จอวิวไฟน์เดอร์สด (สัดส่วน 1:1 เหมือนเฟรมโพรารอยด์จริง) */
+        /* จอวิวไฟน์เดอร์สด (กรอบชมพูอ่อนเหมือนโพรารอยด์) */
         .live-viewfinder {
             position: relative;
             width: 100%;
-            aspect-ratio: 1 / 1;
+            aspect-ratio: 3 / 3.8;
             border-radius: 14px;
             overflow: hidden;
-            background: #121622;
-            border: 5px solid #2b3040;
-            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+            background: #f8dfe7;
+            border: 7px solid #f7dce5;
+            box-shadow:
+                inset 0 0 18px rgba(130, 70, 95, 0.16),
+                0 10px 24px rgba(0, 0, 0, 0.18);
             margin: 4px 0 18px;
             z-index: 2;
         }
@@ -261,9 +262,9 @@
             inset: 0;
             pointer-events: none;
             background:
-                radial-gradient(circle, transparent 60%, rgba(18, 12, 16, 0.3) 100%),
-                repeating-radial-gradient(circle at 20% 30%, rgba(255, 245, 230, 0.04) 0 1px, transparent 1px 3px);
-            mix-blend-mode: overlay;
+                radial-gradient(circle, transparent 62%, rgba(248, 214, 226, 0.24) 100%),
+                repeating-radial-gradient(circle at 20% 30%, rgba(255, 245, 238, 0.05) 0 1px, transparent 1px 3px);
+            mix-blend-mode: soft-light;
         }
 
         .tone-warm {
@@ -342,14 +343,23 @@
             cursor: not-allowed;
         }
 
-        /* การ์ดรูปโพรารอยด์ใบจริง (ขอบหนา 3 ด้าน + คางกว้างด้านล่าง) */
+        /* การ์ดรูปโพรารอยด์ใบเดียวกันทุกจุด (กรอบชมพูอ่อน + สัดส่วนตั้ง) */
+        .polaroid-frame {
+            background: #f9e4ec;
+            color: #3a232d;
+            border-radius: 8px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+            display: flex;
+            flex-direction: column;
+        }
+
         .polaroid-photo {
             width: 100%;
-            aspect-ratio: 1 / 1;
-            border-radius: 2px;
+            aspect-ratio: 3 / 3.8;
+            border-radius: 3px;
             overflow: hidden;
-            background: #1b1720;
-            filter: blur(12px) brightness(0.6) saturate(0.35);
+            background: #f3d5e0;
+            filter: blur(12px) brightness(0.65) saturate(0.4);
             transition: filter 2.4s ease;
         }
 
@@ -365,18 +375,17 @@
         }
 
         .polaroid-caption {
-            margin-top: 10px;
             font-size: 12px;
             font-weight: 700;
             text-align: center;
-            color: #3a2630;
+            color: #5a3846;
             letter-spacing: 0.2px;
         }
 
         /* ฝั่งขวา: กองรูปโพรารอยด์ */
         .tray-section {
             width: 100%;
-            min-height: 520px;
+            min-height: 540px;
             border-radius: 28px;
             padding: 28px 24px 34px;
             background: rgba(255, 255, 255, 0.03);
@@ -403,12 +412,8 @@
         }
 
         .tray-card {
-            width: 196px;
-            background: #fbf5ec;
-            color: #241922;
-            border-radius: 6px;
+            width: 192px;
             padding: 11px 11px 38px;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
             transform: rotate(var(--tilt, 0deg));
             cursor: pointer;
             animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -424,6 +429,10 @@
             filter: none;
         }
 
+        .tray-card .polaroid-caption {
+            margin-top: 10px;
+        }
+
         @keyframes popIn {
             from {
                 opacity: 0;
@@ -436,7 +445,7 @@
             }
         }
 
-        /* Modal ดูรูปโพรารอยด์ใบจริง */
+        /* Modal ดูรูปโพรารอยด์ใบเดียวกัน */
         .modal {
             position: fixed;
             inset: 0;
@@ -456,13 +465,9 @@
         }
 
         .modal-polaroid {
-            width: min(360px, 90vw);
-            background: #fbf5ec;
-            color: #241922;
-            border-radius: 8px;
-            padding: 18px 18px 66px;
+            width: min(330px, 86vw);
+            padding: 16px 16px 60px;
             box-shadow: 0 30px 75px rgba(0, 0, 0, 0.7);
-            text-align: center;
             position: relative;
         }
 
@@ -472,10 +477,9 @@
 
         .modal-polaroid .polaroid-caption {
             position: absolute;
-            left: 18px;
-            right: 18px;
-            bottom: 22px;
-            margin: 0;
+            left: 16px;
+            right: 16px;
+            bottom: 20px;
             font-size: 14px;
             font-weight: 700;
         }
@@ -542,7 +546,7 @@
             <div class="left-pane">
                 <div class="camera-rig">
                     <div class="eject-slot">
-                        <div class="ejecting-polaroid" id="ejectingCard">
+                        <div class="ejecting-polaroid polaroid-frame" id="ejectingCard">
                             <div class="polaroid-photo" id="ejectPhoto"></div>
                             <div class="polaroid-caption" id="ejectCaption"></div>
                         </div>
@@ -589,7 +593,7 @@
     <input type="file" id="fallbackInput" accept="image/*" capture="environment" />
 
     <div class="modal" id="modal" role="dialog" aria-modal="true">
-        <div class="modal-polaroid">
+        <div class="modal-polaroid polaroid-frame">
             <div class="polaroid-photo" id="modalPhoto"></div>
             <div class="polaroid-caption" id="modalCaption"></div>
         </div>
@@ -697,69 +701,65 @@
             }
         }
 
-        // ครอปเฟรมสดให้เป็น 1:1 แล้วเรนเดอร์เป็นแผ่นโพรารอยด์ใบจริง (รวมขอบครีม + แคปชัน)
         function buildPolaroidSheetFromSource(sourceEl, sw, sh, captionText) {
-            const size = 900;
-            const padSide = 66;
-            const padTop = 66;
-            const padBottom = 210;
+            const targetRatio = 3 / 3.8;
+            let cropW = sw;
+            let cropH = sh;
+            if (sw / sh > targetRatio) {
+                cropW = sh * targetRatio;
+            } else {
+                cropH = sw / targetRatio;
+            }
+            const sx = (sw - cropW) / 2;
+            const sy = (sh - cropH) / 2;
+
+            const photoW = 750;
+            const photoH = 950;
+            const padSide = 62;
+            const padTop = 62;
+            const padBottom = 195;
+
             const canvas = document.createElement("canvas");
-            canvas.width = size + padSide * 2;
-            canvas.height = size + padTop + padBottom;
+            canvas.width = photoW + padSide * 2;
+            canvas.height = photoH + padTop + padBottom;
             const ctx = canvas.getContext("2d");
 
-            // พื้นกระดาษโพรารอยด์สีครีม
-            ctx.fillStyle = "#fbf5ec";
+            // กรอบโพรารอยด์สีชมพูอ่อน
+            ctx.fillStyle = "#f9e4ec";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // ครอปตรงกลางให้เป็นจัตุรัส 1:1
-            const side = Math.min(sw, sh);
-            const sx = (sw - side) / 2;
-            const sy = (sh - side) / 2;
 
             ctx.save();
             ctx.filter = TONE_FILTERS[currentTone] || "none";
             if (sourceEl === videoFeed && facingMode === "user") {
-                ctx.translate(padSide + size, padTop);
+                ctx.translate(padSide + photoW, padTop);
                 ctx.scale(-1, 1);
-                ctx.drawImage(sourceEl, sx, sy, side, side, 0, 0, size, size);
+                ctx.drawImage(sourceEl, sx, sy, cropW, cropH, 0, 0, photoW, photoH);
             } else {
-                ctx.drawImage(sourceEl, sx, sy, side, side, padSide, padTop, size, size);
+                ctx.drawImage(sourceEl, sx, sy, cropW, cropH, padSide, padTop, photoW, photoH);
             }
             ctx.restore();
 
-            // ขอบมืดฟิล์มบางๆ
-            const grad = ctx.createRadialGradient(
-                padSide + size / 2, padTop + size / 2, size * 0.25,
-                padSide + size / 2, padTop + size / 2, size * 0.72
-            );
-            grad.addColorStop(0, "rgba(0,0,0,0)");
-            grad.addColorStop(1, "rgba(18,10,14,0.24)");
-            ctx.fillStyle = grad;
-            ctx.fillRect(padSide, padTop, size, size);
-
-            // แคปชันใต้กรอบ
-            ctx.fillStyle = "#3a2630";
-            ctx.font = "600 34px system-ui, -apple-system, sans-serif";
+            // แคปชันใต้กรอบชมพู
+            ctx.fillStyle = "#5a3846";
+            ctx.font = "600 32px system-ui, -apple-system, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(captionText, canvas.width / 2, padTop + size + padBottom * 0.52);
+            ctx.fillText(captionText, canvas.width / 2, padTop + photoH + padBottom * 0.52);
+
+            const pCanvas = document.createElement("canvas");
+            pCanvas.width = photoW;
+            pCanvas.height = photoH;
+            const pCtx = pCanvas.getContext("2d");
+            pCtx.filter = TONE_FILTERS[currentTone] || "none";
+            if (sourceEl === videoFeed && facingMode === "user") {
+                pCtx.translate(photoW, 0);
+                pCtx.scale(-1, 1);
+            }
+            pCtx.drawImage(sourceEl, sx, sy, cropW, cropH, 0, 0, photoW, photoH);
 
             return {
                 sheetUrl: canvas.toDataURL("image/jpeg", 0.92),
-                photoUrl: (() => {
-                    const pCanvas = document.createElement("canvas");
-                    pCanvas.width = 600;
-                    pCanvas.height = 600;
-                    const pCtx = pCanvas.getContext("2d");
-                    pCtx.filter = TONE_FILTERS[currentTone] || "none";
-                    if (sourceEl === videoFeed && facingMode === "user") {
-                        pCtx.translate(600, 0);
-                        pCtx.scale(-1, 1);
-                    }
-                    pCtx.drawImage(sourceEl, sx, sy, side, side, 0, 0, 600, 600);
-                    return pCanvas.toDataURL("image/jpeg", 0.9);
-                })()
+                photoUrl: pCanvas.toDataURL("image/jpeg", 0.9)
             };
         }
 
@@ -790,7 +790,7 @@
             setTimeout(() => {
                 const tilt = ((Math.random() * 10) - 5).toFixed(1) + "deg";
                 const card = document.createElement("article");
-                card.className = "tray-card";
+                card.className = "tray-card polaroid-frame";
                 card.style.setProperty("--tilt", tilt);
                 card.innerHTML = `
         <div class="polaroid-photo developed"><img src="${payload.photoUrl}" alt="${caption}" /></div>
