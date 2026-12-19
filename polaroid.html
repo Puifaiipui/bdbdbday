@@ -87,7 +87,7 @@
             transition: none;
         }
 
-        /* ชุดกล้อง (ย่อลง ~20px) + ช่องคายรูปด้านล่าง */
+        /* ชุดกล้อง */
         .camera-rig {
             position: relative;
             width: 100%;
@@ -308,50 +308,42 @@
             cursor: not-allowed;
         }
 
-        /* ช่องคายรูปด้านล่างกล้อง */
-        .eject-slot-bottom {
-            position: relative;
-            width: 224px;
-            height: 292px;
-            margin-top: -18px;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .ejecting-polaroid {
+        /* โพรารอยด์เด้งขึ้นมาจากจอกล้องโดยตรง (ไม่โดนตัดขอบ) */
+        .pop-polaroid {
             position: absolute;
             left: 50%;
-            top: -285px;
-            transform: translateX(-50%);
-            width: 184px;
-            background: #f9e4ec;
-            border-radius: 8px;
-            padding: 10px 10px 32px;
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
-            opacity: 1;
-            transition: top 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-        }
-
-        .ejecting-polaroid.ejecting {
-            top: 14px;
-        }
-
-        .ejecting-polaroid.done {
+            top: 52%;
+            width: min(268px, 76vw);
+            padding: 12px 12px 38px;
+            transform: translate(-50%, -44%) scale(0.72);
             opacity: 0;
+            pointer-events: none;
+            z-index: 25;
+            transition:
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.35s ease;
         }
 
-        .ejecting-polaroid.no-anim {
+        .pop-polaroid.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .pop-polaroid.done {
+            opacity: 0;
+            transform: translate(-50%, -56%) scale(0.94);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .pop-polaroid.no-anim {
             transition: none !important;
-            top: -285px !important;
-            opacity: 0 !important;
         }
 
         /* เฟรมโพรารอยด์สีชมพูอ่อน (ไม่มีข้อความ) */
         .polaroid-frame {
             background: #f9e4ec;
             border-radius: 8px;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
             display: flex;
             flex-direction: column;
         }
@@ -362,8 +354,8 @@
             border-radius: 3px;
             overflow: hidden;
             background: #f3d5e0;
-            filter: blur(12px) brightness(0.65) saturate(0.4);
-            transition: filter 2.4s ease;
+            filter: blur(3px) brightness(0.92) saturate(0.75);
+            transition: filter 1.8s ease-out;
         }
 
         .polaroid-photo.developed {
@@ -519,7 +511,7 @@
     <main class="app">
         <header class="header">
             <h1>Live Polaroid Booth 📸</h1>
-            <p>กดถ่ายณตอนนั้นเลย แล้วรอดูฟิล์มค่อยๆ ล้างชัดขึ้นทางขวา</p>
+            <p>กดถ่ายณตอนนั้นเลย แล้วรอดูโพรารอยด์เด้งขึ้นมาจากจอกล้อง</p>
             <div class="status-note" id="statusNote">กำลังขอสิทธิ์เปิดกล้อง...</div>
         </header>
 
@@ -555,10 +547,8 @@
                         </div>
                     </div>
 
-                    <div class="eject-slot-bottom">
-                        <div class="ejecting-polaroid polaroid-frame no-anim" id="ejectingCard">
-                            <div class="polaroid-photo" id="ejectPhoto"></div>
-                        </div>
+                    <div class="pop-polaroid polaroid-frame no-anim" id="popPolaroid">
+                        <div class="polaroid-photo" id="popPhoto"></div>
                     </div>
                 </div>
             </div>
@@ -600,8 +590,8 @@
         const flash = document.getElementById("flash");
         const shutterBtn = document.getElementById("shutterBtn");
         const counterBadge = document.getElementById("counterBadge");
-        const ejectingCard = document.getElementById("ejectingCard");
-        const ejectPhoto = document.getElementById("ejectPhoto");
+        const popPolaroid = document.getElementById("popPolaroid");
+        const popPhoto = document.getElementById("popPhoto");
         const photoTray = document.getElementById("photoTray");
 
         const modal = document.getElementById("modal");
@@ -742,17 +732,17 @@
             flash.classList.add("active");
             setTimeout(() => flash.classList.remove("active"), 130);
 
-            ejectingCard.classList.add("no-anim");
-            ejectingCard.classList.remove("done", "ejecting");
-            ejectPhoto.classList.remove("developed");
-            ejectPhoto.innerHTML = `<img src="${payload.photoUrl}" alt="Polaroid" />`;
+            popPolaroid.classList.add("no-anim");
+            popPolaroid.classList.remove("show", "done");
+            popPhoto.classList.remove("developed");
+            popPhoto.innerHTML = `<img src="${payload.photoUrl}" alt="Polaroid" />`;
 
             requestAnimationFrame(() => {
-                ejectingCard.offsetHeight;
-                ejectingCard.classList.remove("no-anim");
+                popPolaroid.offsetHeight;
+                popPolaroid.classList.remove("no-anim");
                 requestAnimationFrame(() => {
-                    ejectingCard.classList.add("ejecting");
-                    setTimeout(() => ejectPhoto.classList.add("developed"), 180);
+                    popPolaroid.classList.add("show");
+                    setTimeout(() => popPhoto.classList.add("developed"), 140);
                 });
             });
 
@@ -770,15 +760,15 @@
                 });
                 photoTray.prepend(card);
 
-                ejectingCard.classList.add("done");
+                popPolaroid.classList.add("done");
                 setTimeout(() => {
-                    ejectingCard.classList.add("no-anim");
-                    ejectingCard.classList.remove("ejecting", "done");
-                    ejectPhoto.classList.remove("developed");
+                    popPolaroid.classList.add("no-anim");
+                    popPolaroid.classList.remove("show", "done");
+                    popPhoto.classList.remove("developed");
                     busy = false;
                     shutterBtn.disabled = false;
-                }, 280);
-            }, 2600);
+                }, 420);
+            }, 2200);
         }
 
         shutterBtn.addEventListener("click", () => {
