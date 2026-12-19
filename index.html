@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Rotary Dial Lock — 2212</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #141824;
+            color: #fdf8f2;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .scene {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 24px;
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .lock-screen.unlocked {
+            opacity: 0;
+            transform: scale(1.06);
+            pointer-events: none;
+        }
+
+        .hint {
+            font-size: 14px;
+            color: rgba(253, 248, 242, 0.78);
+            text-align: center;
+        }
+
+        .code-display {
+            display: flex;
+            gap: 12px;
+        }
+
+        .digit-box {
+            width: 48px;
+            height: 58px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .digit-box.filled {
+            border-color: #7cc6fe;
+            background: rgba(124, 198, 254, 0.16);
+            transform: translateY(-3px);
+        }
+
+        .lock-screen.shake .code-display {
+            animation: shake 0.38s ease;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-9px);
+            }
+
+            40% {
+                transform: translateX(9px);
+            }
+
+            60% {
+                transform: translateX(-6px);
+            }
+
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        .dial-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 25%, #2e3750, #171c2b);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .dial-base {
+            position: absolute;
+            inset: 16px;
+            border-radius: 50%;
+            background: #fdf8f2;
+            color: #171c2b;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .base-num {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            margin: -18px 0 0 -18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 17px;
+            pointer-events: none;
+        }
+
+        .dial-rotor {
+            position: absolute;
+            inset: 16px;
+            border-radius: 50%;
+            background: rgba(20, 24, 36, 0.26);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            cursor: grab;
+            will-change: transform;
+        }
+
+        .dial-rotor:active {
+            cursor: grabbing;
+        }
+
+        .dial-rotor.spring-back {
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .finger-hole {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            margin: -22px 0 0 -22px;
+            border-radius: 50%;
+            background: #141824;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(124, 198, 254, 0.85);
+        }
+
+        .finger-stop {
+            position: absolute;
+            right: 26px;
+            bottom: 56px;
+            width: 32px;
+            height: 11px;
+            border-radius: 999px;
+            background: #f4c95d;
+            transform: rotate(-35deg);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .center-cap {
+            position: relative;
+            width: 102px;
+            height: 102px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #272f46, #161b29);
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            color: #7cc6fe;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #fdf8f2;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .next-scene {
+            opacity: 0;
+            transform: translateY(24px);
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .next-scene.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="scene lock-screen" id="lockScreen">
+        <div class="hint">ลากรูตัวเลขหมุนตามเข็มนาฬิกาไปชนก้านสีเหลือง (รหัส 2212)</div>
+
+        <div class="code-display" id="codeDisplay">
+            <div class="digit-box"></div>
+            <div class="digit-box"></div>
+            <div class="digit-box"></div>
+            <div class="digit-box"></div>
+        </div>
+
+        <div class="dial-wrapper" id="dialWrapper">
+            <div class="dial-base" id="dialBase"></div>
+            <div class="dial-rotor" id="dialRotor"></div>
+            <div class="finger-stop"></div>
+            <div class="center-cap">2212</div>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="resetBtn">ล้างรหัส</button>
+        </div>
+    </section>
+
+    <section class="scene next-scene" id="nextScene">
+        <h1>ปลดล็อกสำเร็จ (2212)</h1>
+        <p>พร้อมเชื่อมต่อไปหน้าสมุดเปิดหน้าหรือกล่อง 3D ได้เลย</p>
+        <button type="button" id="lockAgainBtn">ล็อกใหม่อีกครั้ง</button>
+    </section>
+
+    <script>
+        const PASSCODE = "2212";
+        const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+        const STOP_ANGLE = 42;
+
+        const dialBase = document.getElementById("dialBase");
+        const dialRotor = document.getElementById("dialRotor");
+        const codeBoxes = Array.from(document.querySelectorAll(".digit-box"));
+        const lockScreen = document.getElementById("lockScreen");
+        const nextScene = document.getElementById("nextScene");
+        const resetBtn = document.getElementById("resetBtn");
+        const lockAgainBtn = document.getElementById("lockAgainBtn");
+
+        let entered = "";
+        let isDragging = false;
+        let isLockedTransition = false;
+        let startAngle = 0;
+        let currentRotation = 0;
+        let activeDigit = null;
+        let maxRotationForDigit = 0;
+        let lastTickStep = 0;
+        let audioCtx = null;
+
+        function playTick() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            if (!audioCtx) audioCtx = new AudioContextClass();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(920, now);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.035);
+        }
+
+        function buildDial() {
+            const size = dialBase.clientWidth || 268;
+            const center = size / 2;
+            const radius = size * 0.37;
+            const digitAngles = {};
+
+            dialBase.innerHTML = "";
+            dialRotor.innerHTML = "";
+
+            DIGITS.forEach((num, i) => {
+                const angleDeg = -55 - i * 26;
+                const rad = (angleDeg * Math.PI) / 180;
+                const x = center + radius * Math.cos(rad);
+                const y = center + radius * Math.sin(rad);
+                digitAngles[num] = angleDeg;
+
+                const baseNum = document.createElement("div");
+                baseNum.className = "base-num";
+                baseNum.textContent = num;
+                baseNum.style.left = `${x}px`;
+                baseNum.style.top = `${y}px`;
+                dialBase.appendChild(baseNum);
+
+                const hole = document.createElement("div");
+                hole.className = "finger-hole";
+                hole.style.left = `${x}px`;
+                hole.style.top = `${y}px`;
+                hole.dataset.digit = num;
+                dialRotor.appendChild(hole);
+            });
+
+            return digitAngles;
+        }
+
+        let digitAngles = buildDial();
+        window.addEventListener("resize", () => {
+            digitAngles = buildDial();
+        });
+
+        function getPointerAngle(e) {
+            const rect = dialRotor.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
+        }
+
+        dialRotor.addEventListener("pointerdown", (e) => {
+            if (isLockedTransition || entered.length >= 4) return;
+            const hole = e.target.closest(".finger-hole");
+            if (!hole) return;
+
+            isDragging = true;
+            activeDigit = hole.dataset.digit;
+            dialRotor.classList.remove("spring-back");
+            dialRotor.setPointerCapture(e.pointerId);
+
+            startAngle = getPointerAngle(e);
+            currentRotation = 0;
+            lastTickStep = 0;
+
+            const rawMax = STOP_ANGLE - digitAngles[activeDigit];
+            maxRotationForDigit = rawMax > 0 ? rawMax : rawMax + 360;
+        });
+
+        dialRotor.addEventListener("pointermove", (e) => {
+            if (!isDragging) return;
+            let delta = getPointerAngle(e) - startAngle;
+            if (delta < -180) delta += 360;
+            if (delta > 180) delta -= 360;
+
+            currentRotation = Math.max(0, Math.min(delta, maxRotationForDigit));
+            dialRotor.style.transform = `rotate(${currentRotation}deg)`;
+
+            const step = Math.floor(currentRotation / 22);
+            if (step !== lastTickStep) {
+                playTick();
+                lastTickStep = step;
+            }
+        });
+
+        function finishDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const digitToCommit = activeDigit;
+            const reachedStop = currentRotation >= maxRotationForDigit * 0.85;
+
+            dialRotor.classList.add("spring-back");
+            dialRotor.style.transform = "rotate(0deg)";
+            activeDigit = null;
+
+            if (reachedStop && digitToCommit !== null) {
+                registerDigit(digitToCommit);
+            }
+        }
+
+        dialRotor.addEventListener("pointerup", finishDrag);
+        dialRotor.addEventListener("pointercancel", finishDrag);
+
+        function registerDigit(digit) {
+            if (isLockedTransition || entered.length >= 4) return;
+            entered += digit;
+            updateDisplay();
+
+            if (entered.length === 4) {
+                isLockedTransition = true;
+                setTimeout(checkPasscode, 320);
+            }
+        }
+
+        function updateDisplay() {
+            codeBoxes.forEach((box, idx) => {
+                const val = entered[idx] || "";
+                box.textContent = val;
+                box.classList.toggle("filled", Boolean(val));
+            });
+        }
+
+        function checkPasscode() {
+            if (entered === PASSCODE) {
+                lockScreen.classList.add("unlocked");
+                nextScene.classList.add("show");
+            } else {
+                lockScreen.classList.add("shake");
+                setTimeout(() => {
+                    lockScreen.classList.remove("shake");
+                    entered = "";
+                    updateDisplay();
+                    isLockedTransition = false;
+                }, 420);
+            }
+        }
+
+        resetBtn.addEventListener("click", () => {
+            if (isLockedTransition) return;
+            entered = "";
+            updateDisplay();
+        });
+
+        lockAgainBtn.addEventListener("click", () => {
+            entered = "";
+            updateDisplay();
+            isLockedTransition = false;
+            nextScene.classList.remove("show");
+            lockScreen.classList.remove("unlocked");
+        });
+    </script>
+</body>
+
+</html>
