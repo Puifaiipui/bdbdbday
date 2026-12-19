@@ -470,7 +470,9 @@
         function checkPasscode() {
             if (entered === PASSCODE) {
                 lockScreen.classList.add("unlocked");
-                nextScene.classList.add("show");
+                setTimeout(() => {
+                    window.location.href = "./heart-calendar.html";
+                }, 450);
             } else {
                 lockScreen.classList.add("shake");
                 setTimeout(() => {
