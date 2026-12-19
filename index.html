@@ -19,7 +19,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #141824;
+            background: radial-gradient(circle at 50% 25%, #1d2538, #0f131d);
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
         }
@@ -31,45 +31,49 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px;
-            padding: 24px;
-            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            gap: 24px;
+            padding: 28px 20px;
+            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .lock-screen.unlocked {
             opacity: 0;
-            transform: scale(1.06);
+            transform: scale(1.05);
             pointer-events: none;
         }
 
         .hint {
             font-size: 14px;
-            color: rgba(253, 248, 242, 0.78);
+            letter-spacing: 0.2px;
+            color: rgba(253, 248, 242, 0.8);
             text-align: center;
+            margin-bottom: -4px;
         }
 
         .code-display {
             display: flex;
-            gap: 12px;
+            gap: 14px;
         }
 
         .digit-box {
-            width: 48px;
-            height: 58px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            width: 52px;
+            height: 62px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 26px;
             font-weight: 700;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
             transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
 
         .digit-box.filled {
-            border-color: #7cc6fe;
-            background: rgba(124, 198, 254, 0.16);
+            border-color: #f4c95d;
+            background: rgba(244, 201, 93, 0.14);
+            color: #fff6dc;
             transform: translateY(-3px);
         }
 
@@ -103,47 +107,54 @@
 
         .dial-wrapper {
             position: relative;
-            width: 300px;
-            height: 300px;
+            width: 330px;
+            height: 330px;
             border-radius: 50%;
-            background: radial-gradient(circle at 30% 25%, #2e3750, #171c2b);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.14);
+            background: radial-gradient(circle at 30% 25%, #3d4863, #171c29 72%);
+            box-shadow:
+                0 26px 65px rgba(0, 0, 0, 0.6),
+                inset 0 2px 4px rgba(255, 255, 255, 0.18),
+                0 0 0 8px rgba(255, 255, 255, 0.04);
             display: flex;
             align-items: center;
             justify-content: center;
             touch-action: none;
+            margin: 4px 0;
         }
 
         .dial-base {
             position: absolute;
-            inset: 16px;
+            inset: 18px;
             border-radius: 50%;
-            background: #fdf8f2;
-            color: #171c2b;
-            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.18);
+            background: radial-gradient(circle at 40% 30%, #fbf6ee, #e5dccb);
+            box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.25);
         }
 
         .base-num {
             position: absolute;
-            width: 36px;
-            height: 36px;
-            margin: -18px 0 0 -18px;
+            width: 28px;
+            height: 28px;
+            margin: -14px 0 0 -14px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 17px;
+            font-size: 15px;
+            color: #3a2329;
             pointer-events: none;
+            z-index: 3;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
         }
 
         .dial-rotor {
             position: absolute;
-            inset: 16px;
+            inset: 18px;
             border-radius: 50%;
-            background: rgba(20, 24, 36, 0.26);
-            border: 2px solid rgba(255, 255, 255, 0.45);
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.35);
             cursor: grab;
             will-change: transform;
+            z-index: 2;
         }
 
         .dial-rotor:active {
@@ -156,63 +167,83 @@
 
         .finger-hole {
             position: absolute;
-            width: 44px;
-            height: 44px;
-            margin: -22px 0 0 -22px;
+            width: 38px;
+            height: 38px;
+            margin: -19px 0 0 -19px;
             border-radius: 50%;
-            background: #141824;
-            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(124, 198, 254, 0.85);
+            background: radial-gradient(circle at 35% 30%, #242b3d, #0f131d);
+            box-shadow:
+                inset 0 4px 8px rgba(0, 0, 0, 0.75),
+                0 0 0 2.5px rgba(255, 255, 255, 0.75);
         }
 
         .finger-stop {
             position: absolute;
             right: 26px;
-            bottom: 56px;
-            width: 32px;
+            bottom: 62px;
+            width: 36px;
             height: 11px;
             border-radius: 999px;
-            background: #f4c95d;
-            transform: rotate(-35deg);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            background: linear-gradient(180deg, #ffe28a, #d8a22c);
+            transform: rotate(-36deg);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
             z-index: 6;
             pointer-events: none;
         }
 
         .center-cap {
             position: relative;
-            width: 102px;
-            height: 102px;
+            width: 118px;
+            height: 118px;
             border-radius: 50%;
-            background: linear-gradient(145deg, #272f46, #161b29);
-            border: 2px solid rgba(255, 255, 255, 0.16);
+            background: radial-gradient(circle at 35% 28%, #3c2229, #1b1115 78%);
+            border: 3px solid rgba(244, 201, 93, 0.65);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.14);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1.4px;
-            color: #7cc6fe;
+            gap: 2px;
             z-index: 5;
             pointer-events: none;
+        }
+
+        .center-cap .code-label {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            color: #fff6dc;
+        }
+
+        .center-cap .sub-label {
+            font-size: 10px;
+            letter-spacing: 1.4px;
+            color: rgba(244, 201, 93, 0.85);
         }
 
         .actions {
             display: flex;
             gap: 10px;
+            margin-top: 2px;
         }
 
         button {
             background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             color: #fdf8f2;
-            padding: 8px 16px;
+            padding: 9px 20px;
             border-radius: 999px;
             font-size: 13px;
             cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease;
         }
 
         button:hover {
             background: rgba(255, 255, 255, 0.16);
+        }
+
+        button:active {
+            transform: scale(0.97);
         }
 
         .next-scene {
@@ -233,7 +264,7 @@
 <body>
 
     <section class="scene lock-screen" id="lockScreen">
-        <div class="hint">ลากรูตัวเลขหมุนตามเข็มนาฬิกาไปชนก้านสีเหลือง (รหัส 2212)</div>
+        <div class="hint">ลากรูตัวเลขหมุนตามเข็มนาฬิกาไปชนก้านทอง (รหัส 2212)</div>
 
         <div class="code-display" id="codeDisplay">
             <div class="digit-box"></div>
@@ -246,7 +277,10 @@
             <div class="dial-base" id="dialBase"></div>
             <div class="dial-rotor" id="dialRotor"></div>
             <div class="finger-stop"></div>
-            <div class="center-cap">2212</div>
+            <div class="center-cap">
+                <span class="code-label">2212</span>
+                <span class="sub-label">ROTARY</span>
+            </div>
         </div>
 
         <div class="actions">
@@ -263,7 +297,7 @@
     <script>
         const PASSCODE = "2212";
         const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
-        const STOP_ANGLE = 42;
+        const STOP_ANGLE = 38;
 
         const dialBase = document.getElementById("dialBase");
         const dialRotor = document.getElementById("dialRotor");
@@ -304,34 +338,37 @@
         }
 
         function buildDial() {
-            const size = dialBase.clientWidth || 268;
+            const size = dialBase.clientWidth || 294;
             const center = size / 2;
-            const radius = size * 0.37;
+            const holeRadius = size * 0.385;
+            const labelRadius = size * 0.468;
             const digitAngles = {};
 
             dialBase.innerHTML = "";
             dialRotor.innerHTML = "";
 
             DIGITS.forEach((num, i) => {
-                const angleDeg = -55 - i * 26;
+                const angleDeg = -28 - i * 27;
                 const rad = (angleDeg * Math.PI) / 180;
-                const x = center + radius * Math.cos(rad);
-                const y = center + radius * Math.sin(rad);
                 digitAngles[num] = angleDeg;
 
+                const hx = center + holeRadius * Math.cos(rad);
+                const hy = center + holeRadius * Math.sin(rad);
+                const hole = document.createElement("div");
+                hole.className = "finger-hole";
+                hole.style.left = `${hx}px`;
+                hole.style.top = `${hy}px`;
+                hole.dataset.digit = num;
+                dialRotor.appendChild(hole);
+
+                const lx = center + labelRadius * Math.cos(rad);
+                const ly = center + labelRadius * Math.sin(rad);
                 const baseNum = document.createElement("div");
                 baseNum.className = "base-num";
                 baseNum.textContent = num;
-                baseNum.style.left = `${x}px`;
-                baseNum.style.top = `${y}px`;
+                baseNum.style.left = `${lx}px`;
+                baseNum.style.top = `${ly}px`;
                 dialBase.appendChild(baseNum);
-
-                const hole = document.createElement("div");
-                hole.className = "finger-hole";
-                hole.style.left = `${x}px`;
-                hole.style.top = `${y}px`;
-                hole.dataset.digit = num;
-                dialRotor.appendChild(hole);
             });
 
             return digitAngles;
@@ -364,7 +401,6 @@
             currentRotation = 0;
             lastTickStep = 0;
 
-            // คำนวณระยะหมุนตามเข็มจากตำแหน่งเลขไปชนก้านหยุด (42°)
             let rawMax = STOP_ANGLE - digitAngles[activeDigit];
             while (rawMax <= 0) rawMax += 360;
             maxRotationForDigit = rawMax;
@@ -375,7 +411,6 @@
             const angle = getPointerAngle(e);
             let stepDelta = angle - prevAngle;
 
-            // แก้การข้ามรอยต่อ -180° / +180° แบบทีละก้าว
             if (stepDelta < -180) stepDelta += 360;
             if (stepDelta > 180) stepDelta -= 360;
 
@@ -459,7 +494,6 @@
             lockScreen.classList.remove("unlocked");
         });
     </script>
-
 </body>
 
 </html>
