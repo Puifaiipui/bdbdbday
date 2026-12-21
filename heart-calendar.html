@@ -389,12 +389,6 @@
             color: #ffe8a8;
         }
 
-        .showcase-title p {
-            margin: 6px 0 0;
-            font-size: 14px;
-            color: rgba(253, 248, 242, 0.78);
-        }
-
         .picked-row {
             display: flex;
             flex-wrap: wrap;
@@ -480,10 +474,9 @@
     <section class="showcase-overlay" id="showcaseOverlay" aria-live="polite">
         <div class="showcase-title">
             <h2>3 โมเมนต์ที่เธอกดใจไว้ 💖</h2>
-            <p>กำลังพาไปเปิดซองคำอวยพร...</p>
         </div>
         <div class="picked-row" id="pickedRow"></div>
-        <div class="warp-note">✉️ กำลังวาร์ปไปหน้าซองคำอวยพร</div>
+        <div class="warp-note">มาสร้างโมเมนต์อีกสักอันกัน</div>
     </section>
 
     <div class="popup-backdrop" id="popupBackdrop" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
@@ -513,7 +506,7 @@
         }
 
         const TARGET_COUNT = 3;
-        const ENVELOPE_PAGE_URL = "./envelope.html";
+        const POLAROID_PAGE_URL = "./polaroid.html";
 
         const MEMORIES = [
             { id: "m1", title: "First Coffee", tag: "22 Dec", emoji: "☕", img: "", bg: "linear-gradient(135deg, #e08e9c, #7d4756)", frame: "linear-gradient(135deg, #ff9ebb, #ffd166)", desc: "กาแฟแก้วแรกที่นั่งคุยกันยาวจนลืมเวลา อยากเก็บโมเมนต์นี้ไว้ตลอดเลย" },
@@ -651,8 +644,8 @@
             }, 3100);
 
             setTimeout(() => {
-                sessionStorage.setItem("bday_flow_auth", "envelope.html");
-                window.location.replace(ENVELOPE_PAGE_URL);
+                sessionStorage.setItem("bday_flow_auth", "polaroid.html");
+                window.location.replace(POLAROID_PAGE_URL);
             }, 3750);
         }
 

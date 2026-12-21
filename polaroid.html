@@ -410,6 +410,11 @@
             opacity: 1;
         }
 
+        .cake-scene.leaving {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         .glow {
             position: fixed;
             width: min(520px, 88vw);
@@ -593,8 +598,15 @@
             color: #fff8ee;
         }
 
-        .cue-btn {
+        .cake-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
             margin-top: 6px;
+        }
+
+        .cue-btn {
             padding: 12px 26px;
             border-radius: 999px;
             border: 1px solid rgba(255, 248, 238, 0.25);
@@ -611,6 +623,12 @@
             background: #ffffff;
             color: #1f2a44;
             border-color: #ffffff;
+        }
+
+        .cue-btn.next-letter {
+            background: #f2d399;
+            color: #3d0c19;
+            border-color: #f2d399;
         }
 
         #fallbackInput {
@@ -710,7 +728,10 @@
                 </div>
 
                 <h1>เงยหน้าดูสิคะ</h1>
-                <button type="button" class="cue-btn" id="cueBtn">อธิษฐานแล้วเป่าเทียน</button>
+                <div class="cake-actions">
+                    <button type="button" class="cue-btn" id="cueBtn">อธิษฐานแล้วเป่าเทียน</button>
+                    <button type="button" class="cue-btn next-letter" id="toEnvelopeBtn">เปิดจดหมายของเธอ 💌</button>
+                </div>
             </div>
         </div>
     </section>
@@ -727,6 +748,8 @@
         if (isReload || authTarget !== EXPECTED_PAGE) {
             window.location.replace("./index.html");
         }
+
+        const ENVELOPE_URL = "./envelope.html";
 
         const TONE_FILTERS = {
             "tone-warm": "contrast(0.98) sepia(0.24) saturate(1.08) brightness(1.05)",
@@ -754,6 +777,7 @@
         const savePolaroidBtn = document.getElementById("savePolaroidBtn");
         const flame = document.getElementById("flame");
         const cueBtn = document.getElementById("cueBtn");
+        const toEnvelopeBtn = document.getElementById("toEnvelopeBtn");
 
         let currentStream = null;
         let facingMode = "user";
@@ -960,6 +984,14 @@
             flame.style.transition = "opacity 0.25s ease, transform 0.25s ease";
             cueBtn.textContent = "เป่าแล้วเรียบร้อย ✨";
             cueBtn.classList.add("blown");
+        });
+
+        toEnvelopeBtn.addEventListener("click", () => {
+            sessionStorage.setItem("bday_flow_auth", "envelope.html");
+            cakeScene.classList.add("leaving");
+            setTimeout(() => {
+                window.location.replace(ENVELOPE_URL);
+            }, 420);
         });
 
         startCamera();
