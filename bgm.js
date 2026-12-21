@@ -13,22 +13,36 @@
     let muted = sessionStorage.getItem(KEY_MUTED) === "1";
     audio.muted = muted;
 
-    const savedTime = parseFloat(sessionStorage.getItem(KEY_TIME) || "0");
-    if (!Number.isNaN(savedTime) && savedTime > 0) {
-        audio.addEventListener("loadedmetadata", () => {
-            if (audio.duration > 0) audio.currentTime = savedTime % audio.duration;
-        }, { once: true });
+    let fadeRaf = null;
+    let seekApplied = false;
+    let unlockBound = false;
+
+    function applySavedTime() {
+        if (seekApplied) return;
+        const savedTime = parseFloat(sessionStorage.getItem(KEY_TIME) || "0");
+        if (!Number.isNaN(savedTime) && savedTime > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = savedTime % audio.duration;
+            seekApplied = true;
+        }
     }
 
-    function fadeTo(target, ms = 600) {
+    audio.addEventListener("loadedmetadata", applySavedTime, { once: true });
+    audio.addEventListener("canplay", applySavedTime, { once: true });
+
+    function fadeTo(target, ms = 500) {
+        if (fadeRaf) cancelAnimationFrame(fadeRaf);
         const start = audio.volume;
         const t0 = performance.now();
         const step = (now) => {
             const p = Math.min(1, (now - t0) / ms);
             audio.volume = start + (target - start) * p;
-            if (p < 1) requestAnimationFrame(step);
+            if (p < 1) {
+                fadeRaf = requestAnimationFrame(step);
+            } else {
+                fadeRaf = null;
+            }
         };
-        requestAnimationFrame(step);
+        fadeRaf = requestAnimationFrame(step);
     }
 
     function saveNow() {
@@ -36,16 +50,38 @@
             sessionStorage.setItem(KEY_TIME, String(audio.currentTime));
         }
         sessionStorage.setItem(KEY_MUTED, muted ? "1" : "0");
+        if (!audio.paused) {
+            sessionStorage.setItem(KEY_ACTIVE, "1");
+        }
+    }
+
+    function bindGestureUnlock() {
+        if (unlockBound) return;
+        unlockBound = true;
+        const onGesture = () => {
+            if (!muted && audio.paused) {
+                startMusic();
+            }
+            if (!audio.paused) {
+                document.removeEventListener("pointerdown", onGesture, true);
+                document.removeEventListener("keydown", onGesture, true);
+                unlockBound = false;
+            }
+        };
+        document.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
+        document.addEventListener("keydown", onGesture, { capture: true, passive: true });
     }
 
     async function startMusic() {
         if (muted) return;
         try {
+            applySavedTime();
             await audio.play();
             sessionStorage.setItem(KEY_ACTIVE, "1");
-            fadeTo(TARGET_VOL, 700);
+            fadeTo(TARGET_VOL, 550);
             renderBtn();
         } catch (_) {
+            bindGestureUnlock();
             renderBtn();
         }
     }
@@ -53,18 +89,19 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.style.cssText = `
-    position:fixed;right:14px;bottom:14px;z-index:200;
-    padding:7px 12px;border-radius:999px;
-    border:1px solid rgba(253,248,242,.22);
-    background:rgba(13,22,38,.78);color:#fdf8f2;
-    font-size:12px;cursor:pointer;backdrop-filter:blur(8px);
-  `;
+        position:fixed;right:14px;bottom:14px;z-index:200;
+        padding:7px 12px;border-radius:999px;
+        border:1px solid rgba(253,248,242,.22);
+        background:rgba(13,22,38,.78);color:#fdf8f2;
+        font-size:12px;cursor:pointer;backdrop-filter:blur(8px);
+    `;
 
     function renderBtn() {
         btn.textContent = audio.paused || muted ? "🔇 เปิดเพลง" : "🔊 กำลังเล่น";
     }
 
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         if (audio.paused || muted) {
             muted = false;
             audio.muted = false;
@@ -79,28 +116,40 @@
         }
     });
 
-    document.addEventListener("DOMContentLoaded", () => {
-        document.body.appendChild(btn);
+    function mountControls() {
+        if (!document.body.contains(btn)) {
+            document.body.appendChild(btn);
+        }
         renderBtn();
         if (sessionStorage.getItem(KEY_ACTIVE) === "1" && !muted) {
+            startMusic();
+            bindGestureUnlock();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountControls, { once: true });
+    } else {
+        mountControls();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            saveNow();
+        } else if (sessionStorage.getItem(KEY_ACTIVE) === "1" && !muted && audio.paused) {
             startMusic();
         }
     });
 
-    ["pointerdown", "keydown"].forEach((ev) => {
-        window.addEventListener(ev, () => {
-            if (audio.paused && !muted) startMusic();
-        }, { once: true, passive: true });
-    });
-
     window.addEventListener("pagehide", () => {
-        fadeTo(0, 180);
         saveNow();
     });
 
+    window.addEventListener("beforeunload", saveNow);
+
     setInterval(() => {
         if (!audio.paused) saveNow();
-    }, 500);
+    }, 400);
 
-    window.BdayBGM = { play: startMusic, audio };
+    window.BdayBGM = { play: startMusic, save: saveNow, audio };
 })();
