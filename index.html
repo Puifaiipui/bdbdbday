@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Rotary Dial Lock — 2212</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap" rel="stylesheet" />
     <style>
         * {
             box-sizing: border-box;
@@ -22,6 +25,14 @@
             background: radial-gradient(circle at 50% 25%, #1d2538, #0f131d);
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .en-script {
+            font-family: "Rouge Script", cursive;
+            font-size: 1.45em;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+            text-transform: none;
         }
 
         .scene {
@@ -42,12 +53,23 @@
             pointer-events: none;
         }
 
-        .hint {
-            font-size: 14px;
-            letter-spacing: 0.2px;
-            color: rgba(253, 248, 242, 0.8);
+        .lock-header {
             text-align: center;
-            margin-bottom: -4px;
+            margin-bottom: 10px;
+        }
+
+        .lock-title {
+            margin: 0;
+            font-size: clamp(28px, 4.6vw, 44px);
+            font-weight: 400;
+            color: #f6efe4;
+        }
+
+        .lock-subtitle {
+            margin: 6px 0 0;
+            font-size: clamp(20px, 3vw, 28px);
+            font-weight: 400;
+            color: rgba(246, 239, 228, 0.85);
         }
 
         .code-display {
@@ -130,7 +152,6 @@
             box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.25);
         }
 
-        /* ตัวเลขอยู่กับที่บนฐานล่าง มองทะลุผ่านรูใสได้ */
         .base-num {
             position: absolute;
             width: 36px;
@@ -165,7 +186,6 @@
             transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* รูวงกลมใสบนแผ่นหมุน */
         .finger-hole {
             position: absolute;
             width: 40px;
@@ -249,50 +269,14 @@
         button:active {
             transform: scale(0.97);
         }
-
-        .next-scene {
-            opacity: 0;
-            transform: translateY(24px);
-            pointer-events: none;
-            text-align: center;
-        }
-
-        .next-scene.show {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        .lock-header {
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .lock-title {
-            margin: 0;
-            font-size: clamp(22px, 3.2vw, 32px);
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: lowercase;
-            color: #f6efe4;
-        }
-
-        .lock-subtitle {
-            margin: 10px 0 0;
-            font-size: 14px;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            color: rgba(246, 239, 228, 0.78);
-        }
     </style>
 </head>
 
 <body>
-
     <section class="scene lock-screen" id="lockScreen">
         <header class="lock-header">
-            <h1 class="lock-title">special on your birthday</h1>
-            <p class="lock-subtitle">enter the password to entery</p>
+            <h1 class="lock-title en-script">special on your birthday</h1>
+            <p class="lock-subtitle en-script">enter the password to entery</p>
         </header>
 
         <div class="code-display" id="codeDisplay">
@@ -317,13 +301,9 @@
         </div>
     </section>
 
-    <section class="scene next-scene" id="nextScene">
-        <h1>ปลดล็อกสำเร็จ (2212)</h1>
-        <p>พร้อมเชื่อมต่อไปหน้าสมุดเปิดหน้าหรือกล่อง 3D ได้เลย</p>
-        <button type="button" id="lockAgainBtn">ล็อกใหม่อีกครั้ง</button>
-    </section>
-
     <script>
+        sessionStorage.removeItem("bday_flow_auth");
+
         const PASSCODE = "2212";
         const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
         const STOP_ANGLE = 38;
@@ -332,9 +312,7 @@
         const dialRotor = document.getElementById("dialRotor");
         const codeBoxes = Array.from(document.querySelectorAll(".digit-box"));
         const lockScreen = document.getElementById("lockScreen");
-        const nextScene = document.getElementById("nextScene");
         const resetBtn = document.getElementById("resetBtn");
-        const lockAgainBtn = document.getElementById("lockAgainBtn");
 
         let entered = "";
         let isDragging = false;
@@ -494,9 +472,10 @@
 
         function checkPasscode() {
             if (entered === PASSCODE) {
+                sessionStorage.setItem("bday_flow_auth", "heart-calendar.html");
                 lockScreen.classList.add("unlocked");
                 setTimeout(() => {
-                    window.location.href = "./heart-calendar.html";
+                    window.location.replace("./heart-calendar.html");
                 }, 450);
             } else {
                 lockScreen.classList.add("shake");
@@ -513,14 +492,6 @@
             if (isLockedTransition) return;
             entered = "";
             updateDisplay();
-        });
-
-        lockAgainBtn.addEventListener("click", () => {
-            entered = "";
-            updateDisplay();
-            isLockedTransition = false;
-            nextScene.classList.remove("show");
-            lockScreen.classList.remove("unlocked");
         });
     </script>
 </body>

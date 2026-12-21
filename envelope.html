@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>A Letter For You</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap" rel="stylesheet" />
     <style>
         * {
             box-sizing: border-box;
@@ -19,6 +22,14 @@
             background: radial-gradient(circle at 50% 15%, #2b1d2e, #101420 75%);
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .en-script {
+            font-family: "Rouge Script", cursive;
+            font-size: 1.45em;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+            text-transform: none;
         }
 
         .stage {
@@ -64,7 +75,6 @@
             transform: translateY(68px);
         }
 
-        /* ด้านหลังซอง */
         .env-back {
             position: absolute;
             inset: 0;
@@ -90,7 +100,6 @@
             pointer-events: none;
         }
 
-        /* กระดาษจดหมาย: อยู่หลังกระเป๋าหน้าซอง (z-index: 3) ตอนอยู่ในซอง */
         .letter {
             position: absolute;
             left: 22px;
@@ -159,7 +168,6 @@
             opacity: 1;
         }
 
-        /* พับซ้าย-ขวา-ล่าง */
         .env-front {
             position: absolute;
             inset: 0;
@@ -190,7 +198,6 @@
             pointer-events: none;
         }
 
-        /* ฝาซองด้านบน */
         .env-flap {
             position: absolute;
             inset: 0;
@@ -210,7 +217,6 @@
             z-index: 2;
         }
 
-        /* ตราครั่งทอง */
         .wax-seal {
             position: absolute;
             left: 50%;
@@ -268,7 +274,6 @@
             }
         }
 
-        /* ป๊อปอัปหน้าจดหมายเต็มใบ */
         .letter-modal {
             position: fixed;
             inset: 0;
@@ -369,7 +374,6 @@
             text-align: right;
         }
 
-        /* ปุ่มเล็กๆ กึ่งกลางล่างสุดของหน้าจดหมายเต็ม */
         .sheet-footer {
             margin-top: 24px;
             display: flex;
@@ -377,17 +381,21 @@
         }
 
         .capture-btn {
-            padding: 9px 18px;
+            padding: 9px 20px;
             border-radius: 999px;
             border: 1px solid rgba(110, 28, 48, 0.35);
             background: #6e1c30;
             color: #fbf5ec;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
-            letter-spacing: 0.3px;
             cursor: pointer;
             box-shadow: 0 8px 18px rgba(110, 28, 48, 0.25);
             transition: transform 0.18s ease, background 0.2s ease;
+        }
+
+        .capture-btn .en-script {
+            font-size: 1.55em;
+            vertical-align: middle;
         }
 
         .capture-btn:hover {
@@ -450,12 +458,23 @@
             <div class="sheet-text" id="sheetText"></div>
             <div class="sheet-sign">— จาก ฝ้าย 💖</div>
             <div class="sheet-footer">
-                <button type="button" class="capture-btn" id="captureBtn">📸 let's capture our memory</button>
+                <button type="button" class="capture-btn" id="captureBtn">📸 <span class="en-script">let's capture our
+                        memory</span></button>
             </div>
         </div>
     </div>
 
     <script>
+        const EXPECTED_PAGE = "envelope.html";
+        const navEntry = performance.getEntriesByType("navigation")[0];
+        const isReload = navEntry && navEntry.type === "reload";
+        const authTarget = sessionStorage.getItem("bday_flow_auth");
+        sessionStorage.removeItem("bday_flow_auth");
+
+        if (isReload || authTarget !== EXPECTED_PAGE) {
+            window.location.replace("./index.html");
+        }
+
         const POLAROID_URL = "./polaroid.html";
 
         const stage = document.getElementById("stage");
@@ -505,10 +524,11 @@
         });
 
         captureBtn.addEventListener("click", () => {
+            sessionStorage.setItem("bday_flow_auth", "polaroid.html");
             letterModal.classList.add("leaving");
             stage.classList.add("leaving");
             setTimeout(() => {
-                window.location.href = POLAROID_URL;
+                window.location.replace(POLAROID_URL);
             }, 480);
         });
     </script>

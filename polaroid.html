@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Live Polaroid & Surprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap" rel="stylesheet" />
     <style>
         * {
             box-sizing: border-box;
@@ -19,6 +22,14 @@
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
             overflow-x: hidden;
+        }
+
+        .en-script {
+            font-family: "Rouge Script", cursive;
+            font-size: 1.45em;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+            text-transform: none;
         }
 
         .app {
@@ -45,9 +56,8 @@
 
         .header h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 0.3px;
+            font-size: clamp(32px, 4.8vw, 44px);
+            font-weight: 400;
         }
 
         .header p {
@@ -310,7 +320,6 @@
             cursor: not-allowed;
         }
 
-        /* กรอบโพรารอยด์สีขาว */
         .polaroid-frame {
             background: #ffffff;
             border-radius: 8px;
@@ -340,7 +349,6 @@
             display: block;
         }
 
-        /* โพรารอยด์เด้งขึ้นเต็มเฟรมก่อนทรานซิชันเลือนออก */
         .hero-reveal {
             position: fixed;
             inset: 0;
@@ -382,7 +390,6 @@
             opacity: 0;
         }
 
-        /* ฉากเค้กเซอร์ไพรส์: ซ้ายเป็นโพรารอยด์ + ปุ่มบันทึก / ขวาเป็นเค้กและข้อความ */
         .cake-scene {
             position: fixed;
             inset: 0;
@@ -495,13 +502,10 @@
             gap: 20px;
         }
 
-        /* ดึงข้อความขึ้นห่างจากเปลวเทียนราว 50px+ ไม่ทับกัน */
         .eyebrow {
-            font-size: 13px;
-            letter-spacing: 0.18em;
-            text-transform: lowercase;
+            font-size: clamp(24px, 3.6vw, 34px);
             color: #b7d7ff;
-            font-weight: 700;
+            font-weight: 400;
             margin-bottom: 52px;
         }
 
@@ -520,11 +524,7 @@
             width: 14px;
             height: 40px;
             border-radius: 6px 6px 3px 3px;
-            background: repeating-linear-gradient(45deg,
-                    #fff7ea,
-                    #fff7ea 6px,
-                    #f6c6d5 6px,
-                    #f6c6d5 12px);
+            background: repeating-linear-gradient(45deg, #fff7ea, #fff7ea 6px, #f6c6d5 6px, #f6c6d5 12px);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
         }
 
@@ -640,7 +640,7 @@
 
     <main class="app" id="app">
         <header class="header">
-            <h1>Live Polaroid Booth 📸</h1>
+            <h1 class="en-script">Live Polaroid Booth 📸</h1>
             <p>กดถ่าย 1 รูป แล้วรอดูโพรารอยด์เด้งขึ้นมาก่อนเซอร์ไพรส์จะปรากฏ</p>
             <div class="status-note" id="statusNote">กำลังขอสิทธิ์เปิดกล้อง...</div>
         </header>
@@ -698,7 +698,7 @@
             </div>
 
             <div class="cake-wrap">
-                <div class="eyebrow">surprise is waiting for you</div>
+                <div class="eyebrow en-script">surprise is waiting for you</div>
 
                 <div class="cake" aria-hidden="true">
                     <div class="candle">
@@ -718,6 +718,16 @@
     <input type="file" id="fallbackInput" accept="image/*" capture="environment" />
 
     <script>
+        const EXPECTED_PAGE = "polaroid.html";
+        const navEntry = performance.getEntriesByType("navigation")[0];
+        const isReload = navEntry && navEntry.type === "reload";
+        const authTarget = sessionStorage.getItem("bday_flow_auth");
+        sessionStorage.removeItem("bday_flow_auth");
+
+        if (isReload || authTarget !== EXPECTED_PAGE) {
+            window.location.replace("./index.html");
+        }
+
         const TONE_FILTERS = {
             "tone-warm": "contrast(0.98) sepia(0.24) saturate(1.08) brightness(1.05)",
             "tone-kodak": "contrast(0.97) sepia(0.15) saturate(1.14) hue-rotate(-5deg) brightness(1.06)",

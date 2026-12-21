@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Memory Marquee Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap" rel="stylesheet" />
     <style>
         * {
             box-sizing: border-box;
@@ -19,6 +22,14 @@
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
             overflow-x: hidden;
+        }
+
+        .en-script {
+            font-family: "Rouge Script", cursive;
+            font-size: 1.45em;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+            text-transform: none;
         }
 
         .app {
@@ -50,9 +61,8 @@
 
         .topbar h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 0.3px;
+            font-size: clamp(30px, 4.4vw, 42px);
+            font-weight: 400;
         }
 
         .topbar p {
@@ -80,7 +90,6 @@
             background: rgba(255, 158, 187, 0.24);
         }
 
-        /* รางเลื่อนวนซ้ายไม่รู้จบ */
         .marquee-shell {
             position: relative;
             width: 100%;
@@ -118,7 +127,6 @@
             }
         }
 
-        /* การ์ดรูปกรอบสีสวยๆ */
         .memory-card {
             flex: 0 0 auto;
             width: 220px;
@@ -185,8 +193,8 @@
         }
 
         .memory-title {
-            font-size: 14px;
-            font-weight: 800;
+            font-size: 22px;
+            font-weight: 400;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -202,7 +210,6 @@
             flex-shrink: 0;
         }
 
-        /* ป๊อปอัปดูรูปและคำอธิบาย */
         .popup-backdrop {
             position: fixed;
             inset: 0;
@@ -299,8 +306,8 @@
 
         .popup-title {
             margin: 0;
-            font-size: 19px;
-            font-weight: 800;
+            font-size: 30px;
+            font-weight: 400;
         }
 
         .popup-desc {
@@ -344,7 +351,6 @@
             cursor: pointer;
         }
 
-        /* ซีนสรุป 3 รูปที่เลือกก่อนวาร์ปไปซองคำอวยพร */
         .showcase-overlay {
             position: fixed;
             inset: 0;
@@ -460,7 +466,7 @@
     <main class="app" id="appRoot">
         <header class="topbar">
             <div>
-                <h1>Our Memory Reel</h1>
+                <h1 class="en-script">Our Memory Reel</h1>
                 <p>กดเลือกรูปที่ชอบที่สุด 3 รูป เพื่อเปิดซองคำอวยพร</p>
             </div>
             <div class="stamp-pill" id="stampPill">💖 เก็บแล้ว 0 / 3</div>
@@ -471,7 +477,6 @@
         </section>
     </main>
 
-    <!-- ซีนโชว์ 3 รูปที่เลือกก่อนวาร์ปไปหน้าซองคำอวยพร -->
     <section class="showcase-overlay" id="showcaseOverlay" aria-live="polite">
         <div class="showcase-title">
             <h2>3 โมเมนต์ที่เธอกดใจไว้ 💖</h2>
@@ -481,13 +486,12 @@
         <div class="warp-note">✉️ กำลังวาร์ปไปหน้าซองคำอวยพร</div>
     </section>
 
-    <!-- ป๊อปอัปดูรูปและคำอธิบาย -->
     <div class="popup-backdrop" id="popupBackdrop" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
         <div class="popup-card" id="popupCard">
             <button type="button" class="popup-close-x" id="popupCloseX" aria-label="ออกจากป๊อปอัป">×</button>
             <div class="popup-body">
                 <div class="popup-photo" id="popupPhoto"></div>
-                <h2 class="popup-title" id="popupTitle"></h2>
+                <h2 class="popup-title en-script" id="popupTitle"></h2>
                 <p class="popup-desc" id="popupDesc"></p>
                 <div class="popup-actions">
                     <button type="button" class="popup-stamp-btn" id="popupStampBtn">💖 กดใจเก็บไว้</button>
@@ -498,70 +502,26 @@
     </div>
 
     <script>
+        const EXPECTED_PAGE = "heart-calendar.html";
+        const navEntry = performance.getEntriesByType("navigation")[0];
+        const isReload = navEntry && navEntry.type === "reload";
+        const authTarget = sessionStorage.getItem("bday_flow_auth");
+        sessionStorage.removeItem("bday_flow_auth");
+
+        if (isReload || authTarget !== EXPECTED_PAGE) {
+            window.location.replace("./index.html");
+        }
+
         const TARGET_COUNT = 3;
-        const ENVELOPE_PAGE_URL = "./envelope.html"; // เปลี่ยนเป็นชื่อไฟล์หน้าซองคำอวยพรของคุณได้เลย
+        const ENVELOPE_PAGE_URL = "./envelope.html";
 
         const MEMORIES = [
-            {
-                id: "m1",
-                title: "First Coffee",
-                tag: "22 Dec",
-                emoji: "☕",
-                img: "",
-                bg: "linear-gradient(135deg, #e08e9c, #7d4756)",
-                frame: "linear-gradient(135deg, #ff9ebb, #ffd166)",
-                desc: "กาแฟแก้วแรกที่นั่งคุยกันยาวจนลืมเวลา อยากเก็บโมเมนต์นี้ไว้ตลอดเลย"
-            },
-            {
-                id: "m2",
-                title: "Concert Night",
-                tag: "Memory 02",
-                emoji: "🎟️",
-                img: "",
-                bg: "linear-gradient(135deg, #7494e0, #3f4f8c)",
-                frame: "linear-gradient(135deg, #8ecae6, #b892ff)",
-                desc: "บัตรคอนเสิร์ตใบแรกที่กลับถึงบ้านแล้วยังยิ้มไม่หุบ"
-            },
-            {
-                id: "m3",
-                title: "Late Dinner",
-                tag: "Memory 03",
-                emoji: "🍜",
-                img: "",
-                bg: "linear-gradient(135deg, #e79e65, #944f38)",
-                frame: "linear-gradient(135deg, #ffb703, #fb8500)",
-                desc: "มื้อดึกหลังเลิกเรียน/เลิกงานที่อร่อยขึ้นเพราะมีคนนั่งตรงข้าม"
-            },
-            {
-                id: "m4",
-                title: "Movie Date",
-                tag: "Memory 04",
-                emoji: "🎬",
-                img: "",
-                bg: "linear-gradient(135deg, #9b7ed4, #4f3a78)",
-                frame: "linear-gradient(135deg, #c77dff, #ff99c8)",
-                desc: "รอบหนังที่แทบจำเนื้อเรื่องไม่ได้เท่าตอนหัวเราะด้วยกัน"
-            },
-            {
-                id: "m5",
-                title: "Photo Booth",
-                tag: "Memory 05",
-                emoji: "📸",
-                img: "",
-                bg: "linear-gradient(135deg, #e588a8, #994667)",
-                frame: "linear-gradient(135deg, #ff70a6, #ffe5d9)",
-                desc: "สี่ช่องที่หน้าไม่เหมือนกันสักรูป แต่ชอบทุกรูปเลย"
-            },
-            {
-                id: "m6",
-                title: "Warm Lights",
-                tag: "Memory 06",
-                emoji: "✨",
-                img: "",
-                bg: "linear-gradient(135deg, #6ba3c7, #34597a)",
-                frame: "linear-gradient(135deg, #72efdd, #64dfdf)",
-                desc: "ไฟประดับหน้าห้างตอนค่ำกับบทสนทนาเล็กๆ ที่อบอุ่นมาก"
-            }
+            { id: "m1", title: "First Coffee", tag: "22 Dec", emoji: "☕", img: "", bg: "linear-gradient(135deg, #e08e9c, #7d4756)", frame: "linear-gradient(135deg, #ff9ebb, #ffd166)", desc: "กาแฟแก้วแรกที่นั่งคุยกันยาวจนลืมเวลา อยากเก็บโมเมนต์นี้ไว้ตลอดเลย" },
+            { id: "m2", title: "Concert Night", tag: "Memory 02", emoji: "🎟️", img: "", bg: "linear-gradient(135deg, #7494e0, #3f4f8c)", frame: "linear-gradient(135deg, #8ecae6, #b892ff)", desc: "บัตรคอนเสิร์ตใบแรกที่กลับถึงบ้านแล้วยังยิ้มไม่หุบ" },
+            { id: "m3", title: "Late Dinner", tag: "Memory 03", emoji: "🍜", img: "", bg: "linear-gradient(135deg, #e79e65, #944f38)", frame: "linear-gradient(135deg, #ffb703, #fb8500)", desc: "มื้อดึกหลังเลิกเรียน/เลิกงานที่อร่อยขึ้นเพราะมีคนนั่งตรงข้าม" },
+            { id: "m4", title: "Movie Date", tag: "Memory 04", emoji: "🎬", img: "", bg: "linear-gradient(135deg, #9b7ed4, #4f3a78)", frame: "linear-gradient(135deg, #c77dff, #ff99c8)", desc: "รอบหนังที่แทบจำเนื้อเรื่องไม่ได้เท่าตอนหัวเราะด้วยกัน" },
+            { id: "m5", title: "Photo Booth", tag: "Memory 05", emoji: "📸", img: "", bg: "linear-gradient(135deg, #e588a8, #994667)", frame: "linear-gradient(135deg, #ff70a6, #ffe5d9)", desc: "สี่ช่องที่หน้าไม่เหมือนกันสักรูป แต่ชอบทุกรูปเลย" },
+            { id: "m6", title: "Warm Lights", tag: "Memory 06", emoji: "✨", img: "", bg: "linear-gradient(135deg, #6ba3c7, #34597a)", frame: "linear-gradient(135deg, #72efdd, #64dfdf)", desc: "ไฟประดับหน้าห้างตอนค่ำกับบทสนทนาเล็กๆ ที่อบอุ่นมาก" }
         ];
 
         const track = document.getElementById("marqueeTrack");
@@ -613,14 +573,14 @@
                 : item.emoji;
 
             card.innerHTML = `
-      <div class="memory-inner">
-        <div class="memory-media" style="background:${item.bg}">${mediaHtml}</div>
-        <div class="memory-meta">
-          <span class="memory-title">${item.title}</span>
-          <span class="memory-tag">${item.tag}</span>
-        </div>
-      </div>
-    `;
+                <div class="memory-inner">
+                    <div class="memory-media" style="background:${item.bg}">${mediaHtml}</div>
+                    <div class="memory-meta">
+                        <span class="memory-title en-script">${item.title}</span>
+                        <span class="memory-tag">${item.tag}</span>
+                    </div>
+                </div>
+            `;
             card.addEventListener("click", () => openPopup(item));
             return card;
         }
@@ -656,11 +616,8 @@
             transitionStarted = true;
             closePopup();
             shell.classList.add("paused");
-
-            // 1. เฟดแกลเลอรีหลักออกเนียนๆ
             appRoot.classList.add("fade-out");
 
-            // 2. เตรียม 3 รูปที่เลือกไว้
             const tilts = ["-3deg", "0deg", "3deg"];
             pickedRow.innerHTML = "";
             collectedIds.forEach((id, i) => {
@@ -674,29 +631,28 @@
                     ? `<img src="${item.img}" alt="${item.title}" />`
                     : item.emoji;
                 card.innerHTML = `
-        <div class="memory-inner">
-          <div class="memory-media" style="background:${item.bg}">${mediaHtml}</div>
-          <div class="memory-meta">
-            <span class="memory-title">${item.title}</span>
-            <span class="memory-tag">${item.tag}</span>
-          </div>
-        </div>
-      `;
+                    <div class="memory-inner">
+                        <div class="memory-media" style="background:${item.bg}">${mediaHtml}</div>
+                        <div class="memory-meta">
+                            <span class="memory-title en-script">${item.title}</span>
+                            <span class="memory-tag">${item.tag}</span>
+                        </div>
+                    </div>
+                `;
                 pickedRow.appendChild(card);
             });
 
-            // 3. แสดง 3 รูปให้ดูอีกที
             setTimeout(() => {
                 showcaseOverlay.classList.add("show");
             }, 450);
 
-            // 4. วาร์ปไปหน้าซองคำอวยพร
             setTimeout(() => {
                 showcaseOverlay.classList.add("warp-out");
             }, 3100);
 
             setTimeout(() => {
-                window.location.href = ENVELOPE_PAGE_URL;
+                sessionStorage.setItem("bday_flow_auth", "envelope.html");
+                window.location.replace(ENVELOPE_PAGE_URL);
             }, 3750);
         }
 
