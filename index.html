@@ -4,15 +4,13 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <title>Rotary Dial Lock — 2212</title>
+    <title>Special On Yor's Birthday</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Rouge+Script&display=swap" rel="stylesheet" />
     <style>
         * {
             box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -20,11 +18,11 @@
         body {
             margin: 0;
             width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: radial-gradient(circle at 50% 25%, #1d2538, #0f131d);
+            min-height: 100%;
+            background: radial-gradient(circle at 50% 18%, #1d2f4a 0%, #0d1626 62%, #080e18 100%);
             color: #fdf8f2;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            overflow-x: hidden;
         }
 
         .en-script {
@@ -35,19 +33,246 @@
             text-transform: none;
         }
 
+        .th-script {
+            font-family: "Itim", cursive;
+            font-weight: 400;
+            line-height: 1.25;
+            letter-spacing: 0.01em;
+        }
+
         .scene {
-            position: fixed;
-            inset: 0;
+            display: none;
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .scene.is-active {
             display: flex;
+        }
+
+        .scene.leaving {
+            opacity: 0;
+            transform: translateY(-14px) scale(0.98);
+            pointer-events: none;
+        }
+
+        .bgm-toggle-btn {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 500;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(253, 248, 242, 0.25);
+            background: rgba(13, 22, 38, 0.84);
+            color: #fdf8f2;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+
+        .bgm-toggle-btn.is-hidden-on-call {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+        }
+
+        /* ================= SCENE 0: INCOMING CALL ================= */
+        .scene-call {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(34px, 6vh, 64px);
+            padding: 48px 24px calc(76px + env(safe-area-inset-bottom));
+            background: radial-gradient(circle at 50% 22%, #243656, #0d1424 72%, #070b14 100%);
+            text-align: center;
+        }
+
+        .call-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .call-badge {
+            font-size: 16px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #f2d399;
+            background: rgba(242, 211, 153, 0.12);
+            border: 1px solid rgba(242, 211, 153, 0.35);
+            padding: 5px 14px;
+            border-radius: 999px;
+            transform: translateY(-18px);
+        }
+
+        .call-caller {
+            margin: 6px 0 0;
+            font-size: clamp(38px, 6vw, 65px);
+            font-weight: 400;
+            color: #fff8ee;
+            transform: translateY(-12px);
+        }
+
+        .call-sub {
+            margin: 0;
+            font-size: 14px;
+            color: rgba(253, 248, 242, 0.78);
+            transform: translateY(-6px);
+        }
+
+        .call-avatar-wrap {
+            position: relative;
+            width: 156px;
+            height: 156px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .call-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 158, 187, 0.55);
+            animation: callRipple 1.9s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .call-ring:nth-child(2) {
+            animation-delay: 0.95s;
+        }
+
+        @keyframes callRipple {
+            0% {
+                transform: scale(0.88);
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: scale(1.48);
+                opacity: 0;
+            }
+        }
+
+        .call-phone-emoji {
+            position: relative;
+            z-index: 2;
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 28%, #36496e, #161f33 80%);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+            transform-origin: 50% 55%;
+            animation: phoneBuzz 1.15s ease-in-out infinite;
+        }
+
+        @keyframes phoneBuzz {
+
+            0%,
+            100% {
+                transform: rotate(0deg) translate3d(0, 0, 0);
+            }
+
+            8% {
+                transform: rotate(-14deg) translate3d(-3px, 1px, 0);
+            }
+
+            16% {
+                transform: rotate(14deg) translate3d(3px, -1px, 0);
+            }
+
+            24% {
+                transform: rotate(-12deg) translate3d(-2px, 0, 0);
+            }
+
+            32% {
+                transform: rotate(12deg) translate3d(2px, 0, 0);
+            }
+
+            40% {
+                transform: rotate(-6deg) translate3d(-1px, 0, 0);
+            }
+
+            48% {
+                transform: rotate(0deg) translate3d(0, 0, 0);
+            }
+        }
+
+        .call-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            transform: translateY(10px);
+        }
+
+        .accept-call-btn {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 35% 28%, #5be59b, #1d9b5e 82%);
+            color: #ffffff;
+            font-size: 32px;
+            cursor: pointer;
+            box-shadow: 0 16px 36px rgba(29, 155, 94, 0.48);
+            transition: transform 0.18s ease, filter 0.2s ease;
+        }
+
+        .accept-call-btn:hover {
+            transform: scale(1.06);
+            filter: brightness(1.06);
+        }
+
+        .accept-call-btn:active {
+            transform: scale(0.94);
+        }
+
+        @media (max-height: 820px) and (orientation: landscape) {
+            .scene-call {
+                padding-top: 28px;
+                padding-bottom: calc(84px + env(safe-area-inset-bottom));
+                gap: 24px;
+            }
+
+            .call-avatar-wrap {
+                width: 132px;
+                height: 132px;
+            }
+
+            .call-phone-emoji {
+                width: 98px;
+                height: 98px;
+                font-size: 46px;
+            }
+        }
+
+        /* ================= SCENE 1: LOCK ================= */
+        .scene-lock {
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 24px;
             padding: 28px 20px;
-            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            background: radial-gradient(circle at 50% 25%, #1d2538, #0f131d);
+            user-select: none;
+            -webkit-user-select: none;
         }
 
-        .lock-screen.unlocked {
+        .scene-lock.unlocked {
             opacity: 0;
             transform: scale(1.05);
             pointer-events: none;
@@ -88,7 +313,6 @@
             justify-content: center;
             font-size: 26px;
             font-weight: 700;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
             transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
 
@@ -99,11 +323,11 @@
             transform: translateY(-3px);
         }
 
-        .lock-screen.shake .code-display {
-            animation: shake 0.38s ease;
+        .scene-lock.shake .code-display {
+            animation: lockShake 0.38s ease;
         }
 
-        @keyframes shake {
+        @keyframes lockShake {
 
             0%,
             100% {
@@ -133,10 +357,7 @@
             height: 330px;
             border-radius: 50%;
             background: radial-gradient(circle at 30% 25%, #3d4863, #171c29 72%);
-            box-shadow:
-                0 26px 65px rgba(0, 0, 0, 0.6),
-                inset 0 2px 4px rgba(255, 255, 255, 0.18),
-                0 0 0 8px rgba(255, 255, 255, 0.04);
+            box-shadow: 0 26px 65px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.18), 0 0 0 8px rgba(255, 255, 255, 0.04);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -192,9 +413,7 @@
             height: 40px;
             margin: -20px 0 0 -20px;
             border-radius: 50%;
-            background: transparent;
             border: 2.5px solid rgba(58, 35, 41, 0.72);
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
         }
 
         .finger-stop {
@@ -206,7 +425,6 @@
             border-radius: 999px;
             background: linear-gradient(180deg, #ffe28a, #d8a22c);
             transform: rotate(-36deg);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
             z-index: 6;
             pointer-events: none;
         }
@@ -218,7 +436,6 @@
             border-radius: 50%;
             background: radial-gradient(circle at 35% 28%, #3c2229, #1b1115 78%);
             border: 3px solid rgba(244, 201, 93, 0.65);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.14);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -236,7 +453,6 @@
             line-height: 1.25;
             letter-spacing: 1.3px;
             color: #fff6dc;
-            text-transform: uppercase;
         }
 
         .center-cap .sub-label {
@@ -245,13 +461,7 @@
             color: rgba(244, 201, 93, 0.85);
         }
 
-        .actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 2px;
-        }
-
-        button {
+        .lock-actions button {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.22);
             color: #fdf8f2;
@@ -259,21 +469,1118 @@
             border-radius: 999px;
             font-size: 13px;
             cursor: pointer;
-            transition: background 0.2s ease, transform 0.15s ease;
         }
 
-        button:hover {
-            background: rgba(255, 255, 255, 0.16);
+        /* ================= SCENE 2: CALENDAR ================= */
+        .scene-calendar {
+            flex-direction: column;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 15%, #2b1d2e, #101420 75%);
         }
 
-        button:active {
-            transform: scale(0.97);
+        .cal-app {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 32px 20px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 26px;
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cal-app.fade-out {
+            opacity: 0;
+            transform: scale(0.96) translateY(-10px);
+            pointer-events: none;
+        }
+
+        .cal-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 8px;
+        }
+
+        .cal-topbar h1 {
+            margin: 0;
+            font-size: clamp(30px, 4.4vw, 42px);
+            font-weight: 400;
+        }
+
+        .cal-topbar p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: rgba(253, 248, 242, 0.72);
+        }
+
+        .stamp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 180, 200, 0.45);
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffdbe6;
+        }
+
+        .marquee-shell {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            padding: 24px 0 32px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            gap: 20px;
+            padding-left: 20px;
+            animation: scrollLeft 34s linear infinite;
+            will-change: transform;
+        }
+
+        .marquee-shell:hover .marquee-track,
+        .marquee-shell.paused .marquee-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollLeft {
+            0% {
+                transform: translate3d(0, 0, 0);
+            }
+
+            100% {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        .memory-card {
+            flex: 0 0 auto;
+            width: 220px;
+            border-radius: 22px;
+            padding: 5px;
+            background: var(--frame, linear-gradient(135deg, #ff9ebb, #ffd166));
+            cursor: pointer;
+            position: relative;
+        }
+
+        .memory-card.picked::after {
+            content: "💖";
+            position: absolute;
+            top: -10px;
+            right: -6px;
+            font-size: 24px;
+            z-index: 5;
+        }
+
+        .memory-inner {
+            background: #fbf6ee;
+            color: #211722;
+            border-radius: 18px;
+            padding: 10px 10px 14px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .memory-media {
+            width: 100%;
+            height: 210px;
+            border-radius: 13px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            color: #fff;
+        }
+
+        .memory-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .memory-title {
+            font-size: 15.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 4px;
+        }
+
+        .popup-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 18, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 220;
+        }
+
+        .popup-backdrop.open {
+            display: flex;
+        }
+
+        .popup-card {
+            position: relative;
+            width: min(430px, 100%);
+            border-radius: 26px;
+            padding: 6px;
+            background: var(--popup-frame, linear-gradient(135deg, #ff9ebb, #ffd166));
+        }
+
+        .popup-body {
+            background: #fbf6ee;
+            color: #1e1520;
+            border-radius: 21px;
+            padding: 16px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .popup-close-x {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(20, 15, 24, 0.72);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .popup-photo {
+            width: 100%;
+            height: 290px;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 74px;
+            color: #fff;
+        }
+
+        .popup-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .popup-title {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .popup-desc {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.55;
+            color: #4f3e50;
+        }
+
+        .popup-stamp-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 999px;
+            border: 1.5px solid #e06d94;
+            background: #ffe3ee;
+            color: #691b38;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .popup-stamp-btn.done {
+            background: #e06d94;
+            color: #fff;
+        }
+
+        .showcase-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 26px;
+            padding: 28px 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.65s ease, transform 0.65s ease;
+            z-index: 210;
+        }
+
+        .showcase-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .showcase-overlay.warp-out {
+            opacity: 0;
+            transform: scale(1.06);
+        }
+
+        .showcase-title h2 {
+            margin: 0;
+            font-size: clamp(27px, 3.6vw, 34px);
+            font-weight: 800;
+            color: #ffe8a8;
+            text-align: center;
+        }
+
+        .picked-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            max-width: 820px;
+        }
+
+        .picked-card {
+            width: 210px;
+            border-radius: 22px;
+            padding: 5px;
+            background: var(--frame, linear-gradient(135deg, #ff9ebb, #ffd166));
+            opacity: 0;
+            transform: translateY(28px) scale(0.88) rotate(var(--tilt, 0deg));
+            transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .showcase-overlay.show .picked-card {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
+        }
+
+        .warp-note {
+            font-size: 17px;
+            color: rgba(255, 226, 150, 0.94);
+        }
+
+        /* ================= SCENE 3: POLAROID ================= */
+        .scene-polaroid {
+            flex-direction: column;
+            align-items: center;
+            background: radial-gradient(circle at 50% 15%, #2b1d2e, #101420 75%);
+        }
+
+        .polaroid-app {
+            max-width: 720px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 44px 24px 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .polaroid-header {
+            text-align: center;
+            transform: translateY(-8px);
+        }
+
+        .polaroid-header h1 {
+            margin: 0;
+            font-size: clamp(32px, 4.8vw, 44px);
+            font-weight: 400;
+        }
+
+        .polaroid-header p {
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: rgba(253, 248, 242, 0.78);
+        }
+
+        .status-note {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #ffe8a8;
+        }
+
+        .polaroid-flash {
+            position: fixed;
+            inset: 0;
+            background: #fffdf7;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 320;
+            transition: opacity 0.22s ease;
+        }
+
+        .polaroid-flash.active {
+            opacity: 0.96;
+            transition: none;
+        }
+
+        .camera-rig {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: translateY(-8px);
+        }
+
+        .camera-body {
+            position: relative;
+            width: 100%;
+            border-radius: 28px;
+            padding: 18px 20px 22px;
+            background: linear-gradient(160deg, #fff8ee, #e8dcc9 72%, #d5c4ac);
+            color: #261b22;
+            box-shadow: 0 26px 60px rgba(0, 0, 0, 0.58);
+            overflow: hidden;
+        }
+
+        .rainbow-stripe {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 57%;
+            height: 13px;
+            display: flex;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .rainbow-stripe span {
+            flex: 1;
+        }
+
+        .rainbow-stripe span:nth-child(1) {
+            background: #ff9ebb;
+        }
+
+        .rainbow-stripe span:nth-child(2) {
+            background: #ffb878;
+        }
+
+        .rainbow-stripe span:nth-child(3) {
+            background: #f4c95d;
+        }
+
+        .rainbow-stripe span:nth-child(4) {
+            background: #8be0c5;
+        }
+
+        .rainbow-stripe span:nth-child(5) {
+            background: #85b8ff;
+        }
+
+        .cam-top {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            z-index: 2;
+        }
+
+        .switch-cam-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: none;
+            background: rgba(38, 27, 34, 0.84);
+            color: #fff6dc;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .film-pills {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .film-pill {
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(38, 27, 34, 0.22);
+            background: rgba(255, 255, 255, 0.76);
+            color: #3a2630;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .film-pill.active {
+            background: #6e1c30;
+            color: #fff6dc;
+            border-color: #6e1c30;
+        }
+
+        .live-viewfinder {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 3.8;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #f5f5f5;
+            border: 6px solid #fff;
+            margin: 4px 0 16px;
+            z-index: 2;
+        }
+
+        .live-viewfinder video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .live-viewfinder video.mirrored {
+            transform: scaleX(-1);
+        }
+
+        .tone-warm {
+            filter: contrast(0.98) sepia(0.24) saturate(1.08) brightness(1.05);
+        }
+
+        .tone-kodak {
+            filter: contrast(0.97) sepia(0.15) saturate(1.14) hue-rotate(-5deg) brightness(1.06);
+        }
+
+        .tone-cool {
+            filter: contrast(0.98) saturate(0.88) hue-rotate(10deg) brightness(1.03);
+        }
+
+        .cam-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            text-align: center;
+            color: #fdf8f2;
+            font-size: 12px;
+            background: rgba(16, 20, 32, 0.9);
+        }
+
+        .cam-fallback.hidden {
+            display: none;
+        }
+
+        .cam-bottom {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 2;
+        }
+
+        .counter-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: #5b444e;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .shutter-btn {
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: none;
+            background: radial-gradient(circle at 35% 30%, #ff6b81, #8c1d32);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .polaroid-frame {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .polaroid-photo {
+            width: 100%;
+            aspect-ratio: 3 / 3.8;
+            border-radius: 3px;
+            overflow: hidden;
+            background: #f5f5f5;
+            filter: blur(5px) brightness(0.9) saturate(0.7);
+            transition: filter 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .polaroid-photo.developed {
+            filter: blur(0px) brightness(1) saturate(1);
+        }
+
+        .polaroid-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ทรานซิชั่นโพรารอยด์เด้งขึ้นมา ล้างเบลอ แล้วค่อยๆ เฟดซ้อนเข้าหน้าเค้กแบบสมูท */
+        .hero-reveal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 18, 0.82);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 260;
+            opacity: 0;
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hero-reveal.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .hero-reveal.closing {
+            opacity: 0;
+            transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hero-polaroid {
+            width: min(350px, 86vw);
+            padding: 16px 16px 56px;
+            transform: translateY(58px) scale(0.92) rotate(0deg);
+            opacity: 0;
+            transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        .hero-reveal.open .hero-polaroid {
+            transform: translateY(0) scale(1) rotate(-1.5deg);
+            opacity: 1;
+        }
+
+        .hero-reveal.closing .hero-polaroid {
+            transform: translateY(-10px) scale(0.985) rotate(-1.5deg);
+            opacity: 0;
+        }
+
+        .cake-scene {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 28px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 25%, #233352, #0d1424 78%);
+            z-index: 280;
+            opacity: 0;
+            overflow-y: auto;
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cake-scene.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 290;
+        }
+
+        .cake-layout {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 920px;
+            display: grid;
+            grid-template-columns: minmax(250px, 320px) minmax(280px, 1fr);
+            align-items: center;
+            gap: 44px;
+        }
+
+        .saved-pane {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .saved-polaroid {
+            width: min(290px, 78vw);
+            padding: 14px 14px 46px;
+            transform: rotate(-2.5deg);
+        }
+
+        .saved-polaroid .polaroid-photo {
+            filter: none;
+        }
+
+        .save-btn {
+            padding: 11px 24px;
+            border-radius: 999px;
+            background: #fff;
+            color: #1f2a44;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .cake-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .eyebrow {
+            font-size: clamp(28px, 4.2vw, 56px);
+            color: #b7d7ff;
+            margin-bottom: 36px;
+        }
+
+        .cake {
+            position: relative;
+            width: 176px;
+            height: 128px;
+        }
+
+        .candle {
+            position: absolute;
+            left: 50%;
+            top: -12px;
+            transform: translateX(-50%);
+            width: 13px;
+            height: 36px;
+            border-radius: 6px 6px 3px 3px;
+            background: repeating-linear-gradient(45deg, #fff7ea, #fff7ea 6px, #f6c6d5 6px, #f6c6d5 12px);
+            z-index: 3;
+        }
+
+        .flame {
+            position: absolute;
+            left: 50%;
+            top: -22px;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 24px;
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            background: radial-gradient(circle at 50% 70%, #fff6b3, #ffaa3b 65%, #ff6b4a);
+            animation: flicker 0.22s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            from {
+                transform: translateX(-50%) scale(0.94) rotate(-2deg);
+            }
+
+            to {
+                transform: translateX(-50%) scale(1.06) rotate(2.5deg);
+            }
+        }
+
+        .tier-top {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            top: 18px;
+            height: 48px;
+            border-radius: 16px 16px 11px 11px;
+            background: linear-gradient(180deg, #fff6ea, #f2dec7);
+            z-index: 2;
+        }
+
+        .tier-bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 12px;
+            height: 58px;
+            border-radius: 14px 14px 18px 18px;
+            background: linear-gradient(180deg, #e7c2a3, #c69672);
+            z-index: 1;
+        }
+
+        .plate {
+            position: absolute;
+            left: -14px;
+            right: -14px;
+            bottom: 0;
+            height: 14px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #dce9f8, #a9c2df);
+        }
+
+        .cake-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .cue-btn {
+            padding: 12px 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 248, 238, 0.25);
+            background: rgba(255, 248, 238, 0.12);
+            color: #fff8ee;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cue-btn.blown {
+            background: #fff;
+            color: #1f2a44;
+        }
+
+        .cue-btn.next-letter {
+            background: #f2d399;
+            color: #3d0c19;
+            border-color: #f2d399;
+        }
+
+        /* ================= SCENE 4: ENVELOPE ================= */
+        .scene-envelope {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            padding: 24px;
+            perspective: 1400px;
+        }
+
+        .env-heading {
+            margin: 0;
+            font-size: clamp(36px, 6vw, 54px);
+            font-weight: 400;
+            color: #f2d399;
+            transition: opacity 0.25s ease;
+        }
+
+        .env-hint {
+            font-size: 14px;
+            color: rgba(253, 248, 242, 0.84);
+            text-align: center;
+            transition: opacity 0.25s ease;
+        }
+
+        .env-heading.hide,
+        .env-hint.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-wrap {
+            position: relative;
+            width: min(420px, 92vw);
+            height: 295px;
+            margin-top: 86px;
+            overflow: hidden;
+            border-radius: 16px;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .envelope-wrap.is-open {
+            overflow: visible;
+            transform: translateY(68px);
+        }
+
+        .env-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: radial-gradient(circle at 50% 35%, #6e1c30, #3d0c19 85%);
+            z-index: 1;
+        }
+
+        /* กระดาษอยู่ในซองมิดชิด -> หลังฝาเปิดค่อยเลื่อนขึ้นมาแค่ขอบบน -> กดแล้วค่อยชูเต็มแผ่น */
+        .letter {
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            top: 38px;
+            height: 170px;
+            border-radius: 12px 12px 6px 6px;
+            background: #fbf5ec;
+            color: #2b1d22;
+            padding: 18px 22px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(96px);
+            transition:
+                transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.25s ease;
+        }
+
+        .letter-title {
+            margin: 0 0 8px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #6e1c30;
+        }
+
+        .letter-text {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: #3a2a30;
+            white-space: pre-line;
+            mask-image: linear-gradient(to bottom, #000 18%, transparent 72%);
+            -webkit-mask-image: linear-gradient(to bottom, #000 18%, transparent 72%);
+        }
+
+        .letter-sign {
+            margin-top: auto;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6e1c30;
+            text-align: right;
+            opacity: 0;
+        }
+
+        .envelope-wrap.is-open .letter {
+            cursor: pointer;
+            opacity: 1;
+            z-index: 3;
+            transform: translateY(-68px);
+            box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.22);
+            transition:
+                transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.48s,
+                opacity 0.2s ease 0.45s;
+        }
+
+        .env-front {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            z-index: 4;
+            pointer-events: none;
+            background: #541222;
+            clip-path: polygon(0 0, 50% 54%, 0 100%);
+        }
+
+        .env-front::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: #4b101e;
+            clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+        }
+
+        .env-bottom {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: #611528;
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .env-flap {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: #771f35;
+            clip-path: polygon(0 0, 100% 0, 50% 56%);
+            transform-origin: top center;
+            z-index: 7;
+            pointer-events: none;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+        }
+
+        .envelope-wrap.is-open .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .wax-seal {
+            position: absolute;
+            left: 50%;
+            top: 55%;
+            transform: translate(-50%, -50%);
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 32% 28%, #f2d399, #b8873b 78%);
+            color: #5c3810;
+            font-size: 26px;
+            cursor: pointer;
+            z-index: 8;
+            transition: opacity 0.25s ease;
+        }
+
+        .envelope-wrap.is-open .wax-seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .letter-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 18, 0.82);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 340;
+            opacity: 0;
+            transition: opacity 0.28s ease;
+        }
+
+        .letter-modal.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .letter-sheet {
+            position: relative;
+            width: min(460px, 94vw);
+            max-height: min(600px, 84vh);
+            overflow-y: auto;
+            border-radius: 22px;
+            background: #fbf5ec;
+            color: #2b1d22;
+            padding: 28px 26px 24px;
+            transform: translateY(28px) scale(0.95);
+            opacity: 0;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+
+        .letter-modal.open .letter-sheet {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .sheet-close {
+            position: sticky;
+            float: right;
+            top: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(110, 28, 48, 0.12);
+            color: #6e1c30;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .sheet-title {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #6e1c30;
+        }
+
+        .sheet-text {
+            font-size: 15px;
+            line-height: 1.82;
+            color: #3a2a30;
+            white-space: pre-line;
+        }
+
+        .sheet-sign {
+            margin-top: 18px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #6e1c30;
+            text-align: right;
+        }
+
+        .sheet-footer {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .restart-btn {
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: none;
+            background: #6e1c30;
+            color: #fbf5ec;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 780px) {
+            .cake-layout {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <section class="scene lock-screen" id="lockScreen">
+    <audio id="bgmAudio" src="./audio/bgm.mp3" loop preload="auto"></audio>
+    <button type="button" class="bgm-toggle-btn is-hidden-on-call" id="bgmToggleBtn">🔇 เปิดเพลง</button>
+
+    <!-- SCENE 0: INCOMING CALL -->
+    <section class="scene scene-call is-active" data-scene="call" id="callScene">
+        <div class="call-top">
+            <span class="call-badge">Incoming Surprise Call</span>
+            <h1 class="call-caller en-script">Fai Calling...</h1>
+            <p class="call-sub">Pls. accept the call to continue</p>
+        </div>
+
+        <div class="call-avatar-wrap" aria-hidden="true">
+            <span class="call-ring"></span>
+            <span class="call-ring"></span>
+            <div class="call-phone-emoji">📞</div>
+        </div>
+
+        <div class="call-actions">
+            <button type="button" class="accept-call-btn" id="acceptCallBtn" aria-label="รับสาย">📲</button>
+        </div>
+    </section>
+
+    <!-- SCENE 1: LOCK -->
+    <section class="scene scene-lock" data-scene="lock" id="lockScreen">
         <header class="lock-header">
             <h1 class="lock-title en-script">Special On Yor's Birthday</h1>
             <p class="lock-subtitle en-script">enter the password to enter</p>
@@ -296,206 +1603,671 @@
             </div>
         </div>
 
-        <div class="actions">
-            <button type="button" id="resetBtn">Clear Password</button>
+        <div class="lock-actions">
+            <button type="button" id="resetPassBtn">Clear Password</button>
+        </div>
+    </section>
+
+    <!-- SCENE 2: CALENDAR -->
+    <section class="scene scene-calendar" data-scene="calendar" id="calendarScene">
+        <main class="cal-app" id="calAppRoot">
+            <header class="cal-topbar">
+                <div>
+                    <h1 class="en-script">Our Memory Reel</h1>
+                    <p>กดหัวใจให้รูปที่ชอบ 3 รูปดูสิ👀</p>
+                </div>
+                <div class="stamp-pill" id="stampPill">💖 เก็บแล้ว 0 / 3</div>
+            </header>
+
+            <section class="marquee-shell" id="marqueeShell">
+                <div class="marquee-track" id="marqueeTrack"></div>
+            </section>
+        </main>
+
+        <section class="showcase-overlay" id="showcaseOverlay">
+            <div class="showcase-title">
+                <h2>ท๊าดาา✨ 3 โมเมนต์โปรดที่เธอเลือก</h2>
+            </div>
+            <div class="picked-row" id="pickedRow"></div>
+            <div class="warp-note">มาสร้างโมเมนต์อีกสักอันกัน</div>
+        </section>
+
+        <div class="popup-backdrop" id="popupBackdrop">
+            <div class="popup-card" id="popupCard">
+                <button type="button" class="popup-close-x" id="popupCloseX">×</button>
+                <div class="popup-body">
+                    <div class="popup-photo" id="popupPhoto"></div>
+                    <h2 class="popup-title th-script" id="popupTitle"></h2>
+                    <p class="popup-desc" id="popupDesc"></p>
+                    <button type="button" class="popup-stamp-btn" id="popupStampBtn">💖 กดใจเก็บไว้</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCENE 3: POLAROID -->
+    <section class="scene scene-polaroid" data-scene="polaroid" id="polaroidScene">
+        <div class="polaroid-flash" id="polaroidFlash"></div>
+        <main class="polaroid-app" id="polaroidApp">
+            <header class="polaroid-header">
+                <h1 class="en-script">Live Polaroid Booth 📸</h1>
+                <p>กดถ่าย 1 รูป แล้วรอดูโพรารอยด์เด้งขึ้นมาก่อนเซอร์ไพรส์จะปรากฏ</p>
+                <div class="status-note" id="camStatusNote">กำลังขอสิทธิ์เปิดกล้อง...</div>
+            </header>
+
+            <div class="camera-rig">
+                <div class="camera-body">
+                    <div class="rainbow-stripe"><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="cam-top">
+                        <button type="button" class="switch-cam-btn" id="switchCamBtn">🔄 สลับกล้อง</button>
+                        <div class="film-pills" id="filmPills">
+                            <button type="button" class="film-pill active" data-tone="tone-warm">Warm</button>
+                            <button type="button" class="film-pill" data-tone="tone-kodak">Kodak</button>
+                            <button type="button" class="film-pill" data-tone="tone-cool">Cool</button>
+                        </div>
+                    </div>
+                    <div class="live-viewfinder">
+                        <video id="videoFeed" autoplay playsinline muted class="mirrored tone-warm"></video>
+                        <div class="cam-fallback" id="camFallback">
+                            <span>ยังไม่ได้เปิดกล้องสด</span>
+                            <button type="button" class="switch-cam-btn" id="retryCamBtn">เปิดกล้องอีกครั้ง</button>
+                        </div>
+                    </div>
+                    <div class="cam-bottom">
+                        <div class="counter-badge" id="counterBadge">โควต้า 1 / 1 ใบ</div>
+                        <button type="button" class="shutter-btn" id="shutterBtn">📸 กดถ่ายรูป</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="hero-reveal" id="heroReveal">
+            <div class="hero-polaroid polaroid-frame">
+                <div class="polaroid-photo" id="heroPhoto"></div>
+            </div>
+        </div>
+
+        <section class="cake-scene" id="cakeScene">
+            <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+            <div class="cake-layout">
+                <div class="saved-pane">
+                    <div class="saved-polaroid polaroid-frame">
+                        <div class="polaroid-photo developed" id="savedPhoto"></div>
+                    </div>
+                    <a class="save-btn" id="savePolaroidBtn" download="polaroid-yor.jpg">บันทึกรูปโพรารอยด์</a>
+                </div>
+                <div class="cake-wrap">
+                    <div class="eyebrow en-script">Surprise Is Waiting For You Babe♥️</div>
+                    <div class="cake" id="cakeEl">
+                        <div class="candle">
+                            <div class="flame" id="flame"></div>
+                        </div>
+                        <div class="tier-top"></div>
+                        <div class="tier-bottom"></div>
+                        <div class="plate"></div>
+                    </div>
+                    <h1>เงยหน้าดูสิคะ</h1>
+                    <div class="cake-actions">
+                        <button type="button" class="cue-btn" id="cueBtn">อธิษฐานแล้วเป่าเทียน</button>
+                        <button type="button" class="cue-btn next-letter" id="toEnvelopeBtn">เปิดจดหมายของเธอ
+                            💌</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <input type="file" id="fallbackInput" accept="image/*" capture="environment" style="display:none" />
+    </section>
+
+    <!-- SCENE 4: ENVELOPE -->
+    <section class="scene scene-envelope" data-scene="envelope" id="envelopeScene">
+        <h1 class="env-heading en-script" id="envHeading">Sealed With Love</h1>
+        <div class="env-hint" id="envHintText">แตะที่ตราครั่งทองเพื่อเปิดจดหมาย 💌</div>
+        <div class="envelope-wrap" id="envelopeWrap">
+            <div class="env-back"></div>
+            <article class="letter" id="letterEl" role="button" tabindex="0">
+                <div>
+                    <h2 class="letter-title">ถึงคนพิเศษ 🎂</h2>
+                    <div class="letter-text">สุขสันต์วันเกิดนะ 22 ธันวาคมนี้ขอให้เป็นปีที่ใจดีกับเธอมากๆ เลย
+                        ขอบคุณสำหรับทุกโมเมนต์ที่อยู่ด้วยกันมา ไม่ว่าจะเป็นวันที่เหนื่อยหรือวันที่หัวเราะจนเสียงแหบ
+
+                        ขอให้สุขภาพแข็งแรง การเรียน/งานราบรื่นทุกอย่าง และมีรอยยิ้มเยอะๆ ในทุกวันเลยนะ ✨</div>
+                </div>
+                <div class="letter-sign">— จาก ฝ้าย 💖</div>
+            </article>
+            <div class="env-front"></div>
+            <div class="env-bottom"></div>
+            <div class="env-flap"></div>
+            <button type="button" class="wax-seal" id="waxSeal">♥</button>
+        </div>
+
+        <div class="letter-modal" id="letterModal">
+            <div class="letter-sheet">
+                <button type="button" class="sheet-close" id="sheetClose">×</button>
+                <h2 class="sheet-title">ถึงคนพิเศษ 🎂</h2>
+                <div class="sheet-text" id="sheetText"></div>
+                <div class="sheet-sign">— จาก ฝ้าย 💖</div>
+                <div class="sheet-footer">
+                    <button type="button" class="restart-btn" id="restartBtn">กลับไปหน้าแรก</button>
+                </div>
+            </div>
         </div>
     </section>
 
     <script>
-        sessionStorage.removeItem("bday_flow_auth");
+        /* ================= BGM (PERSISTENT SPA) ================= */
+        const bgmAudio = document.getElementById("bgmAudio");
+        const bgmToggleBtn = document.getElementById("bgmToggleBtn");
 
-        const PASSCODE = "2212";
-        const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
-        const STOP_ANGLE = 38;
-
-        const dialBase = document.getElementById("dialBase");
-        const dialRotor = document.getElementById("dialRotor");
-        const codeBoxes = Array.from(document.querySelectorAll(".digit-box"));
-        const lockScreen = document.getElementById("lockScreen");
-        const resetBtn = document.getElementById("resetBtn");
-
-        let entered = "";
-        let isDragging = false;
-        let isLockedTransition = false;
-        let prevAngle = 0;
-        let totalDelta = 0;
-        let currentRotation = 0;
-        let activeDigit = null;
-        let maxRotationForDigit = 0;
-        let lastTickStep = 0;
-        let audioCtx = null;
-
-        function playTick() {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return;
-            if (!audioCtx) audioCtx = new AudioContextClass();
-            if (audioCtx.state === "suspended") audioCtx.resume();
-
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(920, now);
-            gain.gain.setValueAtTime(0.045, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.035);
+        function syncBgmButton() {
+            bgmToggleBtn.textContent = bgmAudio.paused ? "🔇 เปิดเพลง" : "🔊 กำลังเล่น";
         }
 
-        function buildDial() {
-            const size = dialBase.clientWidth || 294;
-            const center = size / 2;
-            const holeRadius = size * 0.39;
-            const digitAngles = {};
+        async function playBgm() {
+            try {
+                bgmAudio.volume = 0.45;
+                await bgmAudio.play();
+            } catch (_) { }
+            syncBgmButton();
+        }
 
-            dialBase.innerHTML = "";
-            dialRotor.innerHTML = "";
+        bgmToggleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (bgmAudio.paused) playBgm();
+            else { bgmAudio.pause(); syncBgmButton(); }
+        });
 
-            DIGITS.forEach((num, i) => {
-                const angleDeg = -28 - i * 27;
-                const rad = (angleDeg * Math.PI) / 180;
-                digitAngles[num] = angleDeg;
+        /* ================= SCENE CONTROLLER ================= */
+        let stopPolaroidCameraFn = null;
+        let startPolaroidCameraFn = null;
 
-                const x = center + holeRadius * Math.cos(rad);
-                const y = center + holeRadius * Math.sin(rad);
+        function showScene(name) {
+            if (name !== "polaroid" && typeof stopPolaroidCameraFn === "function") {
+                stopPolaroidCameraFn();
+            }
+            bgmToggleBtn.classList.toggle("is-hidden-on-call", name === "call");
+            document.querySelectorAll(".scene").forEach((el) => {
+                el.classList.toggle("is-active", el.dataset.scene === name);
+                el.classList.remove("leaving");
+            });
+            window.scrollTo({ top: 0, behavior: "instant" });
+            if (name === "polaroid" && typeof startPolaroidCameraFn === "function") {
+                startPolaroidCameraFn();
+            }
+        }
 
-                const baseNum = document.createElement("div");
-                baseNum.className = "base-num";
-                baseNum.textContent = num;
-                baseNum.style.left = `${x}px`;
-                baseNum.style.top = `${y}px`;
-                dialBase.appendChild(baseNum);
+        /* ================= CALL LOGIC ================= */
+        (() => {
+            const acceptCallBtn = document.getElementById("acceptCallBtn");
+            const callScene = document.getElementById("callScene");
+            let accepted = false;
 
-                const hole = document.createElement("div");
-                hole.className = "finger-hole";
-                hole.style.left = `${x}px`;
-                hole.style.top = `${y}px`;
-                hole.dataset.digit = num;
-                dialRotor.appendChild(hole);
+            acceptCallBtn.addEventListener("click", async () => {
+                if (accepted) return;
+                accepted = true;
+                if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+                await playBgm();
+                callScene.classList.add("leaving");
+                setTimeout(() => showScene("lock"), 380);
             });
 
-            return digitAngles;
-        }
-
-        let digitAngles = buildDial();
-        window.addEventListener("resize", () => {
-            digitAngles = buildDial();
-        });
-
-        function getPointerAngle(e) {
-            const rect = dialRotor.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
-        }
-
-        dialRotor.addEventListener("pointerdown", (e) => {
-            if (isLockedTransition || entered.length >= 4) return;
-            const hole = e.target.closest(".finger-hole");
-            if (!hole) return;
-
-            isDragging = true;
-            activeDigit = hole.dataset.digit;
-            dialRotor.classList.remove("spring-back");
-            dialRotor.setPointerCapture(e.pointerId);
-
-            prevAngle = getPointerAngle(e);
-            totalDelta = 0;
-            currentRotation = 0;
-            lastTickStep = 0;
-
-            let rawMax = STOP_ANGLE - digitAngles[activeDigit];
-            while (rawMax <= 0) rawMax += 360;
-            maxRotationForDigit = rawMax;
-        });
-
-        dialRotor.addEventListener("pointermove", (e) => {
-            if (!isDragging) return;
-            const angle = getPointerAngle(e);
-            let stepDelta = angle - prevAngle;
-
-            if (stepDelta < -180) stepDelta += 360;
-            if (stepDelta > 180) stepDelta -= 360;
-
-            prevAngle = angle;
-            totalDelta += stepDelta;
-
-            currentRotation = Math.max(0, Math.min(totalDelta, maxRotationForDigit));
-            dialRotor.style.transform = `rotate(${currentRotation}deg)`;
-
-            const step = Math.floor(currentRotation / 22);
-            if (step !== lastTickStep) {
-                playTick();
-                lastTickStep = step;
-            }
-        });
-
-        function finishDrag() {
-            if (!isDragging) return;
-            isDragging = false;
-
-            const digitToCommit = activeDigit;
-            const reachedStop = currentRotation >= maxRotationForDigit * 0.85;
-
-            dialRotor.classList.add("spring-back");
-            dialRotor.style.transform = "rotate(0deg)";
-            activeDigit = null;
-
-            if (reachedStop && digitToCommit !== null) {
-                registerDigit(digitToCommit);
-            }
-        }
-
-        dialRotor.addEventListener("pointerup", finishDrag);
-        dialRotor.addEventListener("pointercancel", finishDrag);
-
-        function registerDigit(digit) {
-            if (isLockedTransition || entered.length >= 4) return;
-            entered += digit;
-            updateDisplay();
-
-            if (entered.length === 4) {
-                isLockedTransition = true;
-                setTimeout(checkPasscode, 320);
-            }
-        }
-
-        function updateDisplay() {
-            codeBoxes.forEach((box, idx) => {
-                const val = entered[idx] || "";
-                box.textContent = val;
-                box.classList.toggle("filled", Boolean(val));
+            window.addEventListener("bday:reset-call", () => {
+                accepted = false;
+                callScene.classList.remove("leaving");
             });
-        }
+        })();
 
-        function checkPasscode() {
-            if (entered === PASSCODE) {
-                sessionStorage.setItem("bday_flow_auth", "heart-calendar.html");
-                lockScreen.classList.add("unlocked");
-                setTimeout(() => {
-                    window.location.replace("./heart-calendar.html");
-                }, 450);
-            } else {
-                lockScreen.classList.add("shake");
-                setTimeout(() => {
-                    lockScreen.classList.remove("shake");
-                    entered = "";
-                    updateDisplay();
-                    isLockedTransition = false;
-                }, 420);
+        /* ================= LOCK LOGIC ================= */
+        (() => {
+            const PASSCODE = "2212";
+            const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+            const STOP_ANGLE = 38;
+
+            const dialBase = document.getElementById("dialBase");
+            const dialRotor = document.getElementById("dialRotor");
+            const codeBoxes = Array.from(document.querySelectorAll("#codeDisplay .digit-box"));
+            const lockScreen = document.getElementById("lockScreen");
+            const resetBtn = document.getElementById("resetPassBtn");
+
+            let entered = "", isDragging = false, isTransition = false;
+            let prevAngle = 0, totalDelta = 0, currentRotation = 0, activeDigit = null, maxRotation = 0, lastTick = 0;
+            let lockAudioCtx = null;
+
+            function playTick() {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!lockAudioCtx) lockAudioCtx = new Ctx();
+                if (lockAudioCtx.state === "suspended") lockAudioCtx.resume();
+                const now = lockAudioCtx.currentTime;
+                const osc = lockAudioCtx.createOscillator();
+                const gain = lockAudioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(920, now);
+                gain.gain.setValueAtTime(0.045, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+                osc.connect(gain); gain.connect(lockAudioCtx.destination);
+                osc.start(now); osc.stop(now + 0.035);
             }
-        }
 
-        resetBtn.addEventListener("click", () => {
-            if (isLockedTransition) return;
-            entered = "";
-            updateDisplay();
-        });
+            function buildDial() {
+                const size = dialBase.clientWidth || 294;
+                const center = size / 2;
+                const radius = size * 0.39;
+                const angles = {};
+                dialBase.innerHTML = "";
+                dialRotor.innerHTML = "";
+                DIGITS.forEach((num, i) => {
+                    const deg = -28 - i * 27;
+                    const rad = (deg * Math.PI) / 180;
+                    angles[num] = deg;
+                    const x = center + radius * Math.cos(rad);
+                    const y = center + radius * Math.sin(rad);
+                    const n = document.createElement("div");
+                    n.className = "base-num"; n.textContent = num; n.style.left = `${x}px`; n.style.top = `${y}px`;
+                    dialBase.appendChild(n);
+                    const h = document.createElement("div");
+                    h.className = "finger-hole"; h.dataset.digit = num; h.style.left = `${x}px`; h.style.top = `${y}px`;
+                    dialRotor.appendChild(h);
+                });
+                return angles;
+            }
+
+            let digitAngles = buildDial();
+            window.addEventListener("resize", () => { digitAngles = buildDial(); });
+
+            function pointerAngle(e) {
+                const r = dialRotor.getBoundingClientRect();
+                return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+            }
+
+            dialRotor.addEventListener("pointerdown", (e) => {
+                if (isTransition || entered.length >= 4) return;
+                const hole = e.target.closest(".finger-hole");
+                if (!hole) return;
+                playBgm();
+                isDragging = true;
+                activeDigit = hole.dataset.digit;
+                dialRotor.classList.remove("spring-back");
+                dialRotor.setPointerCapture(e.pointerId);
+                prevAngle = pointerAngle(e);
+                totalDelta = currentRotation = lastTick = 0;
+                let rawMax = STOP_ANGLE - digitAngles[activeDigit];
+                while (rawMax <= 0) rawMax += 360;
+                maxRotation = rawMax;
+            });
+
+            dialRotor.addEventListener("pointermove", (e) => {
+                if (!isDragging) return;
+                const ang = pointerAngle(e);
+                let delta = ang - prevAngle;
+                if (delta < -180) delta += 360;
+                if (delta > 180) delta -= 360;
+                prevAngle = ang;
+                totalDelta += delta;
+                currentRotation = Math.max(0, Math.min(totalDelta, maxRotation));
+                dialRotor.style.transform = `rotate(${currentRotation}deg)`;
+                const step = Math.floor(currentRotation / 22);
+                if (step !== lastTick) { playTick(); lastTick = step; }
+            });
+
+            function finishDrag() {
+                if (!isDragging) return;
+                isDragging = false;
+                const digit = activeDigit;
+                const ok = currentRotation >= maxRotation * 0.85;
+                dialRotor.classList.add("spring-back");
+                dialRotor.style.transform = "rotate(0deg)";
+                activeDigit = null;
+                if (ok && digit !== null) {
+                    entered += digit;
+                    codeBoxes.forEach((b, i) => { b.textContent = entered[i] || ""; b.classList.toggle("filled", Boolean(entered[i])); });
+                    if (entered.length === 4) {
+                        isTransition = true;
+                        setTimeout(() => {
+                            if (entered === PASSCODE) {
+                                lockScreen.classList.add("unlocked");
+                                setTimeout(() => { showScene("calendar"); isTransition = false; entered = ""; codeBoxes.forEach(b => { b.textContent = ""; b.classList.remove("filled"); }); }, 450);
+                            } else {
+                                lockScreen.classList.add("shake");
+                                setTimeout(() => { lockScreen.classList.remove("shake"); entered = ""; codeBoxes.forEach(b => { b.textContent = ""; b.classList.remove("filled"); }); isTransition = false; }, 420);
+                            }
+                        }, 320);
+                    }
+                }
+            }
+
+            dialRotor.addEventListener("pointerup", finishDrag);
+            dialRotor.addEventListener("pointercancel", finishDrag);
+            resetBtn.addEventListener("click", () => {
+                if (isTransition) return;
+                entered = "";
+                codeBoxes.forEach((b) => { b.textContent = ""; b.classList.remove("filled"); });
+            });
+        })();
+
+        /* ================= CALENDAR LOGIC ================= */
+        (() => {
+            const TARGET_COUNT = 3;
+            const MEMORIES = [
+                { id: "m1", title: "ซูชิโร่กับบิบี๋", emoji: "☕", img: "./images/m1.jpg", bg: "linear-gradient(135deg, #e08e9c, #7d4756)", frame: "linear-gradient(135deg, #ff9ebb, #ffd166)", desc: "กินทีไรเค้ากินเยอะกว่าทุกที บิบี๋กินเยอะไม่ได้เพราะเซปเดิร์ม มะเปงไรนะ" },
+                { id: "m2", title: "ลูกคนแรกที่บิบี๋ซื้อให้", emoji: "🎟️", img: "./images/m2.jpg", bg: "linear-gradient(135deg, #7494e0, #3f4f8c)", frame: "linear-gradient(135deg, #8ecae6, #b892ff)", desc: "น้องคาปิอ้วนสีชมพู รู้ว่าเค้าชอบก็เลยซื้อให้ ขอบคุณนะคะ ยังเก็บอย่างดีนะ" },
+                { id: "m3", title: "คอนเสิร์ตครั้งแรกด้วยกัน", emoji: "🍜", img: "./images/m3.jpg", bg: "linear-gradient(135deg, #e79e65, #944f38)", frame: "linear-gradient(135deg, #ffb703, #fb8500)", desc: "เราเจอกันครั้งแรก เขินกันทั้งคู่เลยมั้ง ได้นั่งฟังวงที่ชอบเพลงที่ชอบด้วยกัน ยังมีรอยยิ้มทุกครั้งที่ย้อนดูวิดีโอนั้น" },
+                { id: "m4", title: "ไปนั่งอ่านหนังสือด้วยกัน", emoji: "🎬", img: "./images/m4.jpg", bg: "linear-gradient(135deg, #9b7ed4, #4f3a78)", frame: "linear-gradient(135deg, #c77dff, #ff99c8)", desc: "เด็กนิติกับเด็กโค้ดมาเจอกันคือคอมบิเนชั่นใหม่ๆนะ คนนึงอ่าน คนนึงพรีโปรเจคจบ ไว้ไปกันอีกนะ" },
+                { id: "m5", title: "ฮาจิบังกับบิบี๋", emoji: "📸", img: "./images/m5.jpg", bg: "linear-gradient(135deg, #e588a8, #994667)", frame: "linear-gradient(135deg, #ff70a6, #ffe5d9)", desc: "คิดอะไรไม่ออกก็ต้องฮาจิ บิบี๋ก็ต้อง ต้มยำชาชูเมนไม่ผัก แต่ชอบลืมสั่งว่าไม่ผัก7546758976" },
+                { id: "m6", title: "ดูโขนพระราขทาน", emoji: "✨", img: "./images/m6.jpg", bg: "linear-gradient(135deg, #6ba3c7, #34597a)", frame: "linear-gradient(135deg, #72efdd, #64dfdf)", desc: "ดูโขนด้วยกันครั้งแรก สนุกมากๆ สวยมากๆ วันนั้นกินอีทแอมอาด้วย อิตาเลี่ยนในรอบหลายเดือน" }
+            ];
+
+            const track = document.getElementById("marqueeTrack");
+            const shell = document.getElementById("marqueeShell");
+            const stampPill = document.getElementById("stampPill");
+            const calAppRoot = document.getElementById("calAppRoot");
+            const showcaseOverlay = document.getElementById("showcaseOverlay");
+            const pickedRow = document.getElementById("pickedRow");
+            const popupBackdrop = document.getElementById("popupBackdrop");
+            const popupCard = document.getElementById("popupCard");
+            const popupPhoto = document.getElementById("popupPhoto");
+            const popupTitle = document.getElementById("popupTitle");
+            const popupDesc = document.getElementById("popupDesc");
+            const popupStampBtn = document.getElementById("popupStampBtn");
+            const popupCloseX = document.getElementById("popupCloseX");
+
+            const collectedIds = [];
+            let activeMemory = null, transitionStarted = false;
+
+            const renderMedia = (item) => `<img src="${item.img}" alt="${item.title}" onerror="this.parentElement.textContent='${item.emoji}'" />`;
+
+            function updateStampUI() {
+                stampPill.textContent = `💖 เก็บแล้ว ${collectedIds.length} / ${TARGET_COUNT}`;
+                if (activeMemory) {
+                    const done = collectedIds.includes(activeMemory.id);
+                    popupStampBtn.textContent = done ? "✓ กดใจเก็บไว้แล้ว" : "💖 กดใจเก็บไว้";
+                    popupStampBtn.classList.toggle("done", done);
+                }
+                document.querySelectorAll(".memory-card").forEach((el) => el.classList.toggle("picked", collectedIds.includes(el.dataset.id)));
+            }
+
+            [...MEMORIES, ...MEMORIES].forEach((item) => {
+                const card = document.createElement("article");
+                card.className = "memory-card";
+                card.dataset.id = item.id;
+                card.style.setProperty("--frame", item.frame);
+                card.innerHTML = `<div class="memory-inner"><div class="memory-media" style="background:${item.bg}">${renderMedia(item)}</div><span class="memory-title th-script">${item.title}</span></div>`;
+                card.addEventListener("click", () => {
+                    if (transitionStarted) return;
+                    activeMemory = item;
+                    popupCard.style.setProperty("--popup-frame", item.frame);
+                    popupPhoto.style.background = item.bg;
+                    popupPhoto.innerHTML = renderMedia(item);
+                    popupTitle.textContent = item.title;
+                    popupDesc.textContent = item.desc;
+                    updateStampUI();
+                    popupBackdrop.classList.add("open");
+                    shell.classList.add("paused");
+                });
+                track.appendChild(card);
+            });
+
+            function closePopup() {
+                popupBackdrop.classList.remove("open");
+                activeMemory = null;
+                if (!transitionStarted) shell.classList.remove("paused");
+            }
+
+            popupStampBtn.addEventListener("click", () => {
+                if (!activeMemory || transitionStarted) return;
+                if (!collectedIds.includes(activeMemory.id) && collectedIds.length < TARGET_COUNT) {
+                    collectedIds.push(activeMemory.id);
+                    updateStampUI();
+                }
+                if (collectedIds.length >= TARGET_COUNT) {
+                    transitionStarted = true;
+                    closePopup();
+                    calAppRoot.classList.add("fade-out");
+                    const tilts = ["-3deg", "0deg", "3deg"];
+                    pickedRow.innerHTML = "";
+                    collectedIds.forEach((id, i) => {
+                        const item = MEMORIES.find((m) => m.id === id);
+                        if (!item) return;
+                        const c = document.createElement("article");
+                        c.className = "picked-card";
+                        c.style.setProperty("--frame", item.frame);
+                        c.style.setProperty("--tilt", tilts[i]);
+                        c.innerHTML = `<div class="memory-inner"><div class="memory-media" style="background:${item.bg}">${renderMedia(item)}</div><span class="memory-title th-script">${item.title}</span></div>`;
+                        pickedRow.appendChild(c);
+                    });
+                    setTimeout(() => showcaseOverlay.classList.add("show"), 450);
+                    setTimeout(() => showcaseOverlay.classList.add("warp-out"), 3100);
+                    setTimeout(() => {
+                        showcaseOverlay.classList.remove("show", "warp-out");
+                        calAppRoot.classList.remove("fade-out");
+                        collectedIds.length = 0;
+                        transitionStarted = false;
+                        updateStampUI();
+                        showScene("polaroid");
+                    }, 3750);
+                }
+            });
+
+            popupCloseX.addEventListener("click", closePopup);
+            popupBackdrop.addEventListener("click", (e) => { if (e.target === popupBackdrop) closePopup(); });
+        })();
+
+        /* ================= POLAROID LOGIC ================= */
+        (() => {
+            const TONE_FILTERS = {
+                "tone-warm": "contrast(0.98) sepia(0.24) saturate(1.08) brightness(1.05)",
+                "tone-kodak": "contrast(0.97) sepia(0.15) saturate(1.14) hue-rotate(-5deg) brightness(1.06)",
+                "tone-cool": "contrast(0.98) saturate(0.88) hue-rotate(10deg) brightness(1.03)"
+            };
+
+            const videoFeed = document.getElementById("videoFeed");
+            const camFallback = document.getElementById("camFallback");
+            const statusNote = document.getElementById("camStatusNote");
+            const switchCamBtn = document.getElementById("switchCamBtn");
+            const retryCamBtn = document.getElementById("retryCamBtn");
+            const filmPills = Array.from(document.querySelectorAll("#filmPills .film-pill"));
+            const fallbackInput = document.getElementById("fallbackInput");
+            const flash = document.getElementById("polaroidFlash");
+            const shutterBtn = document.getElementById("shutterBtn");
+            const counterBadge = document.getElementById("counterBadge");
+            const heroReveal = document.getElementById("heroReveal");
+            const heroPhoto = document.getElementById("heroPhoto");
+            const cakeScene = document.getElementById("cakeScene");
+            const savedPhoto = document.getElementById("savedPhoto");
+            const savePolaroidBtn = document.getElementById("savePolaroidBtn");
+            const cakeEl = document.getElementById("cakeEl");
+            const flame = document.getElementById("flame");
+            const cueBtn = document.getElementById("cueBtn");
+            const toEnvelopeBtn = document.getElementById("toEnvelopeBtn");
+            const confettiCanvas = document.getElementById("confettiCanvas");
+            const confettiCtx = confettiCanvas.getContext("2d");
+
+            let currentStream = null, facingMode = "user", currentTone = "tone-warm", cameraReady = false, shotTaken = false, blown = false;
+            let particles = [], rafId = null;
+
+            function stopCamera() {
+                if (currentStream) { currentStream.getTracks().forEach((t) => t.stop()); currentStream = null; }
+            }
+
+            async function startCamera() {
+                stopCamera();
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    camFallback.classList.remove("hidden");
+                    statusNote.textContent = "เบราว์เซอร์นี้ไม่รองรับกล้องสด — กดถ่ายเพื่อเลือกรูปได้";
+                    return;
+                }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+                    currentStream = stream;
+                    videoFeed.srcObject = stream;
+                    videoFeed.classList.toggle("mirrored", facingMode === "user");
+                    await videoFeed.play();
+                    cameraReady = true;
+                    camFallback.classList.add("hidden");
+                    statusNote.textContent = facingMode === "user" ? "กล้องหน้าพร้อมถ่ายสด" : "กล้องหลังพร้อมถ่ายสด";
+                } catch (_) {
+                    cameraReady = false;
+                    camFallback.classList.remove("hidden");
+                    statusNote.textContent = "ยังไม่ได้อนุญาตกล้อง — กดถ่ายเพื่อเลือกรูปจากเครื่องได้";
+                }
+            }
+
+            startPolaroidCameraFn = startCamera;
+            stopPolaroidCameraFn = stopCamera;
+
+            filmPills.forEach((pill) => pill.addEventListener("click", () => {
+                currentTone = pill.dataset.tone;
+                filmPills.forEach((p) => p.classList.toggle("active", p === pill));
+                videoFeed.classList.remove("tone-warm", "tone-kodak", "tone-cool");
+                videoFeed.classList.add(currentTone);
+            }));
+
+            function buildPayload(source, sw, sh) {
+                const ratio = 3 / 3.8;
+                let cw = sw, ch = sh;
+                if (sw / sh > ratio) cw = sh * ratio; else ch = sw / ratio;
+                const sx = (sw - cw) / 2, sy = (sh - ch) / 2;
+                const photoW = 750, photoH = 950, pad = 62, padBottom = 195;
+
+                const sheet = document.createElement("canvas");
+                sheet.width = photoW + pad * 2; sheet.height = photoH + pad + padBottom;
+                const sCtx = sheet.getContext("2d");
+                sCtx.fillStyle = "#fff"; sCtx.fillRect(0, 0, sheet.width, sheet.height);
+                sCtx.save(); sCtx.filter = TONE_FILTERS[currentTone] || "none";
+                if (source === videoFeed && facingMode === "user") { sCtx.translate(pad + photoW, pad); sCtx.scale(-1, 1); sCtx.drawImage(source, sx, sy, cw, ch, 0, 0, photoW, photoH); }
+                else sCtx.drawImage(source, sx, sy, cw, ch, pad, pad, photoW, photoH);
+                sCtx.restore();
+
+                const p = document.createElement("canvas");
+                p.width = photoW; p.height = photoH;
+                const pCtx = p.getContext("2d");
+                pCtx.filter = TONE_FILTERS[currentTone] || "none";
+                if (source === videoFeed && facingMode === "user") { pCtx.translate(photoW, 0); pCtx.scale(-1, 1); }
+                pCtx.drawImage(source, sx, sy, cw, ch, 0, 0, photoW, photoH);
+
+                return { photoUrl: p.toDataURL("image/jpeg", 0.92), sheetUrl: sheet.toDataURL("image/jpeg", 0.92) };
+            }
+
+            function triggerShot(payload) {
+                if (shotTaken) return;
+                shotTaken = true;
+                shutterBtn.disabled = true;
+                counterBadge.textContent = "ถ่ายแล้ว 1 / 1 ใบ";
+
+                flash.classList.add("active");
+                setTimeout(() => {
+                    flash.classList.remove("active");
+                    stopCamera();
+                }, 180);
+
+                savedPhoto.innerHTML = `<img src="${payload.photoUrl}" alt="Polaroid" />`;
+                savePolaroidBtn.href = payload.sheetUrl;
+
+                heroPhoto.classList.remove("developed");
+                heroPhoto.innerHTML = `<img src="${payload.photoUrl}" alt="Polaroid" />`;
+
+                heroReveal.classList.remove("closing");
+                heroReveal.classList.add("open");
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => heroPhoto.classList.add("developed"));
+                });
+
+                setTimeout(() => {
+                    cakeScene.classList.add("open");
+                    heroReveal.classList.add("closing");
+                }, 2750);
+
+                setTimeout(() => {
+                    heroReveal.classList.remove("open", "closing");
+                }, 3500);
+            }
+
+            shutterBtn.addEventListener("click", () => {
+                if (cameraReady && videoFeed.videoWidth > 0) triggerShot(buildPayload(videoFeed, videoFeed.videoWidth, videoFeed.videoHeight));
+                else fallbackInput.click();
+            });
+
+            fallbackInput.addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => { triggerShot(buildPayload(img, img.naturalWidth, img.naturalHeight)); URL.revokeObjectURL(url); };
+                img.src = url;
+                fallbackInput.value = "";
+            });
+
+            switchCamBtn.addEventListener("click", () => { if (!shotTaken) { facingMode = facingMode === "user" ? "environment" : "user"; startCamera(); } });
+            retryCamBtn.addEventListener("click", startCamera);
+
+            function launchConfetti() {
+                confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+                const colors = ["#f2d399", "#ff9ebb", "#b7d7ff", "#fff7ea", "#ffd166"];
+                const r = cakeEl.getBoundingClientRect();
+                for (let i = 0; i < 120; i++) {
+                    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+                    const spd = 5 + Math.random() * 9;
+                    particles.push({ x: r.left + r.width / 2, y: r.top + 18, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, w: 7, h: 5, c: colors[i % colors.length], life: 0, max: 140 });
+                }
+                const tick = () => {
+                    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                    particles = particles.filter((p) => {
+                        p.life++; p.vy += 0.2; p.x += p.vx; p.y += p.vy;
+                        confettiCtx.fillStyle = p.c; confettiCtx.fillRect(p.x, p.y, p.w, p.h);
+                        return p.life < p.max;
+                    });
+                    if (particles.length) rafId = requestAnimationFrame(tick); else rafId = null;
+                };
+                if (!rafId) rafId = requestAnimationFrame(tick);
+            }
+
+            cueBtn.addEventListener("click", () => {
+                if (blown) return;
+                blown = true; flame.style.opacity = "0"; cueBtn.textContent = "เป่าแล้วเรียบร้อย ✨"; cueBtn.classList.add("blown"); launchConfetti();
+            });
+
+            toEnvelopeBtn.addEventListener("click", () => {
+                cakeScene.classList.remove("open");
+                showScene("envelope");
+            });
+        })();
+
+        /* ================= ENVELOPE LOGIC ================= */
+        (() => {
+            const envelopeWrap = document.getElementById("envelopeWrap");
+            const letterEl = document.getElementById("letterEl");
+            const waxSeal = document.getElementById("waxSeal");
+            const envHeading = document.getElementById("envHeading");
+            const envHintText = document.getElementById("envHintText");
+            const letterModal = document.getElementById("letterModal");
+            const sheetText = document.getElementById("sheetText");
+            const sheetClose = document.getElementById("sheetClose");
+            const restartBtn = document.getElementById("restartBtn");
+
+            let opened = false;
+            waxSeal.addEventListener("click", () => {
+                opened = true;
+                envelopeWrap.classList.add("is-open");
+                envHeading.classList.add("hide");
+                envHintText.classList.add("hide");
+            });
+            letterEl.addEventListener("click", () => {
+                if (!opened) return;
+                sheetText.textContent = letterEl.querySelector(".letter-text").textContent.trim();
+                letterModal.classList.add("open");
+            });
+            sheetClose.addEventListener("click", () => letterModal.classList.remove("open"));
+            restartBtn.addEventListener("click", () => {
+                letterModal.classList.remove("open");
+                envelopeWrap.classList.remove("is-open");
+                envHeading.classList.remove("hide");
+                envHintText.classList.remove("hide");
+                opened = false;
+                window.dispatchEvent(new Event("bday:reset-call"));
+                showScene("call");
+            });
+        })();
     </script>
-    <script src="./bgm.js"></script>
-
 </body>
 
 </html>
