@@ -262,13 +262,38 @@
             transform: translateY(0);
             pointer-events: auto;
         }
+
+        .lock-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .lock-title {
+            margin: 0;
+            font-size: clamp(22px, 3.2vw, 32px);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: lowercase;
+            color: #f6efe4;
+        }
+
+        .lock-subtitle {
+            margin: 10px 0 0;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: rgba(246, 239, 228, 0.78);
+        }
     </style>
 </head>
 
 <body>
 
     <section class="scene lock-screen" id="lockScreen">
-        <div class="hint">ลากรูตัวเลขหมุนตามเข็มนาฬิกาไปชนก้านทอง </div>
+        <header class="lock-header">
+            <h1 class="lock-title">special on your birthday</h1>
+            <p class="lock-subtitle">enter the password to entery</p>
+        </header>
 
         <div class="code-display" id="codeDisplay">
             <div class="digit-box"></div>
