@@ -377,10 +377,20 @@
         .sheet-footer {
             margin-top: 24px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
         }
 
-        .capture-btn {
+        .ending-note {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6e1c30;
+            text-align: center;
+        }
+
+        .restart-btn {
             padding: 9px 20px;
             border-radius: 999px;
             border: 1px solid rgba(110, 28, 48, 0.35);
@@ -393,17 +403,12 @@
             transition: transform 0.18s ease, background 0.2s ease;
         }
 
-        .capture-btn .en-script {
-            font-size: 1.55em;
-            vertical-align: middle;
-        }
-
-        .capture-btn:hover {
+        .restart-btn:hover {
             transform: translateY(-1px) scale(1.03);
             background: #551222;
         }
 
-        .capture-btn:active {
+        .restart-btn:active {
             transform: scale(0.96);
         }
 
@@ -458,8 +463,8 @@
             <div class="sheet-text" id="sheetText"></div>
             <div class="sheet-sign">— จาก ฝ้าย 💖</div>
             <div class="sheet-footer">
-                <button type="button" class="capture-btn" id="captureBtn">📸 <span class="en-script">let's capture our
-                        memory</span></button>
+                <p class="ending-note">สุขสันต์วันเกิดนะ 22 ธันวาคมนี้ ✨</p>
+                <button type="button" class="restart-btn" id="restartBtn">กลับไปหน้าแรก</button>
             </div>
         </div>
     </div>
@@ -475,14 +480,12 @@
             window.location.replace("./index.html");
         }
 
-        const POLAROID_URL = "./polaroid.html";
-
         const stage = document.getElementById("stage");
         const envelopeWrap = document.getElementById("envelopeWrap");
         const letter = document.getElementById("letter");
         const waxSeal = document.getElementById("waxSeal");
         const hintText = document.getElementById("hintText");
-        const captureBtn = document.getElementById("captureBtn");
+        const restartBtn = document.getElementById("restartBtn");
 
         const letterModal = document.getElementById("letterModal");
         const sheetText = document.getElementById("sheetText");
@@ -523,12 +526,12 @@
             if (e.key === "Escape") closeFullLetter();
         });
 
-        captureBtn.addEventListener("click", () => {
-            sessionStorage.setItem("bday_flow_auth", "polaroid.html");
+        restartBtn.addEventListener("click", () => {
+            sessionStorage.removeItem("bday_flow_auth");
             letterModal.classList.add("leaving");
             stage.classList.add("leaving");
             setTimeout(() => {
-                window.location.replace(POLAROID_URL);
+                window.location.replace("./index.html");
             }, 480);
         });
     </script>
