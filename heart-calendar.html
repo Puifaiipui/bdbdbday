@@ -7,7 +7,7 @@
     <title>Memory Marquee Gallery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Rouge+Script&display=swap" rel="stylesheet" />
     <style>
         * {
             box-sizing: border-box;
@@ -30,6 +30,13 @@
             line-height: 1.1;
             letter-spacing: 0.02em;
             text-transform: none;
+        }
+
+        .th-script {
+            font-family: "Itim", cursive;
+            font-weight: 400;
+            line-height: 1.25;
+            letter-spacing: 0.01em;
         }
 
         .app {
@@ -193,7 +200,7 @@
         }
 
         .memory-title {
-            font-size: 22px;
+            font-size: 15.5px;
             font-weight: 400;
             white-space: nowrap;
             overflow: hidden;
@@ -296,7 +303,7 @@
 
         .popup-title {
             margin: 0;
-            font-size: 30px;
+            font-size: 24px;
             font-weight: 400;
         }
 
@@ -419,6 +426,10 @@
                 font-size: 46px;
             }
 
+            .memory-title {
+                font-size: 14px;
+            }
+
             .popup-photo {
                 height: 240px;
             }
@@ -463,7 +474,7 @@
             <button type="button" class="popup-close-x" id="popupCloseX" aria-label="ออกจากป๊อปอัป">×</button>
             <div class="popup-body">
                 <div class="popup-photo" id="popupPhoto"></div>
-                <h2 class="popup-title en-script" id="popupTitle"></h2>
+                <h2 class="popup-title th-script" id="popupTitle"></h2>
                 <p class="popup-desc" id="popupDesc"></p>
                 <div class="popup-actions">
                     <button type="button" class="popup-stamp-btn" id="popupStampBtn">💖 กดใจเก็บไว้</button>
@@ -515,6 +526,12 @@
         let popupOpen = false;
         let transitionStarted = false;
 
+        function renderMedia(item, lazy) {
+            if (!item.img) return item.emoji;
+            const lazyAttr = lazy ? ' loading="lazy"' : "";
+            return `<img src="${item.img}" alt="${item.title}"${lazyAttr} onerror="this.parentElement.textContent='${item.emoji}'" />`;
+        }
+
         function updateStampUI() {
             stampPill.textContent = `💖 เก็บแล้ว ${collectedIds.length} / ${TARGET_COUNT}`;
             stampPill.classList.remove("bump");
@@ -538,15 +555,11 @@
             card.dataset.id = item.id;
             card.style.setProperty("--frame", item.frame);
 
-            const mediaHtml = item.img
-                ? `<img src="${item.img}" alt="${item.title}" loading="lazy" />`
-                : item.emoji;
-
             card.innerHTML = `
                 <div class="memory-inner">
-                    <div class="memory-media" style="background:${item.bg}">${mediaHtml}</div>
+                    <div class="memory-media" style="background:${item.bg}">${renderMedia(item, true)}</div>
                     <div class="memory-meta">
-                        <span class="memory-title en-script">${item.title}</span>
+                        <span class="memory-title th-script">${item.title}</span>
                     </div>
                 </div>
             `;
@@ -563,9 +576,7 @@
             activeMemory = item;
             popupCard.style.setProperty("--popup-frame", item.frame);
             popupPhoto.style.background = item.bg;
-            popupPhoto.innerHTML = item.img
-                ? `<img src="${item.img}" alt="${item.title}" />`
-                : item.emoji;
+            popupPhoto.innerHTML = renderMedia(item, false);
             popupTitle.textContent = item.title;
             popupDesc.textContent = item.desc;
             updateStampUI();
@@ -596,14 +607,11 @@
                 card.className = "picked-card";
                 card.style.setProperty("--frame", item.frame);
                 card.style.setProperty("--tilt", tilts[i] || "0deg");
-                const mediaHtml = item.img
-                    ? `<img src="${item.img}" alt="${item.title}" />`
-                    : item.emoji;
                 card.innerHTML = `
                     <div class="memory-inner">
-                        <div class="memory-media" style="background:${item.bg}">${mediaHtml}</div>
+                        <div class="memory-media" style="background:${item.bg}">${renderMedia(item, false)}</div>
                         <div class="memory-meta">
-                            <span class="memory-title en-script">${item.title}</span>
+                            <span class="memory-title th-script">${item.title}</span>
                         </div>
                     </div>
                 `;
@@ -647,4 +655,4 @@
 </body>
 
 </html>
-```[cite: 10, 11, 12]
+```[cite: 12]
