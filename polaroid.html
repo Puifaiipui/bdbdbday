@@ -415,6 +415,15 @@
             pointer-events: none;
         }
 
+        .confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 270;
+        }
+
         .glow {
             position: fixed;
             width: min(520px, 88vw);
@@ -706,6 +715,7 @@
     </div>
 
     <section class="cake-scene" id="cakeScene" aria-live="polite">
+        <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
         <div class="glow"></div>
         <div class="cake-layout">
             <div class="saved-pane">
@@ -718,7 +728,7 @@
             <div class="cake-wrap">
                 <div class="eyebrow en-script">surprise is waiting for you</div>
 
-                <div class="cake" aria-hidden="true">
+                <div class="cake" id="cakeEl" aria-hidden="true">
                     <div class="candle">
                         <div class="flame" id="flame"></div>
                     </div>
@@ -775,9 +785,12 @@
         const cakeScene = document.getElementById("cakeScene");
         const savedPhoto = document.getElementById("savedPhoto");
         const savePolaroidBtn = document.getElementById("savePolaroidBtn");
+        const cakeEl = document.getElementById("cakeEl");
         const flame = document.getElementById("flame");
         const cueBtn = document.getElementById("cueBtn");
         const toEnvelopeBtn = document.getElementById("toEnvelopeBtn");
+        const confettiCanvas = document.getElementById("confettiCanvas");
+        const confettiCtx = confettiCanvas.getContext("2d");
 
         let currentStream = null;
         let facingMode = "user";
@@ -785,6 +798,85 @@
         let cameraReady = false;
         let shotTaken = false;
         let audioCtx = null;
+
+        let confettiParticles = [];
+        let confettiRafId = null;
+
+        function resizeConfettiCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+            confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+            confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener("resize", resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfetti() {
+            const colors = ["#f2d399", "#ff9ebb", "#b7d7ff", "#fff7ea", "#ffd166", "#c77dff"];
+            const rect = cakeEl.getBoundingClientRect();
+            const originX = rect.width ? rect.left + rect.width / 2 : window.innerWidth * 0.65;
+            const originY = rect.height ? rect.top + 18 : window.innerHeight * 0.42;
+
+            for (let i = 0; i < 120; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.15;
+                const speed = 5.5 + Math.random() * 9.5;
+                confettiParticles.push({
+                    x: originX + (Math.random() - 0.5) * 60,
+                    y: originY + (Math.random() - 0.5) * 20,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    w: 6 + Math.random() * 7,
+                    h: 4 + Math.random() * 5,
+                    color: colors[i % colors.length],
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.28,
+                    gravity: 0.16 + Math.random() * 0.08,
+                    drag: 0.985,
+                    alpha: 1,
+                    life: 0,
+                    maxLife: 130 + Math.random() * 65
+                });
+            }
+
+            if (!confettiRafId) {
+                confettiRafId = requestAnimationFrame(renderConfetti);
+            }
+        }
+
+        function renderConfetti() {
+            confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            confettiParticles = confettiParticles.filter((p) => {
+                p.life += 1;
+                p.vx *= p.drag;
+                p.vy = p.vy * p.drag + p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+
+                const fadeStart = p.maxLife * 0.68;
+                if (p.life > fadeStart) {
+                    p.alpha = Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart));
+                }
+
+                confettiCtx.save();
+                confettiCtx.globalAlpha = p.alpha;
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rot);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+
+                return p.life < p.maxLife && p.y < window.innerHeight + 40;
+            });
+
+            if (confettiParticles.length > 0) {
+                confettiRafId = requestAnimationFrame(renderConfetti);
+            } else {
+                confettiRafId = null;
+            }
+        }
 
         filmPills.forEach((pill) => {
             pill.addEventListener("click", () => {
@@ -984,6 +1076,7 @@
             flame.style.transition = "opacity 0.25s ease, transform 0.25s ease";
             cueBtn.textContent = "เป่าแล้วเรียบร้อย ✨";
             cueBtn.classList.add("blown");
+            launchConfetti();
         });
 
         toEnvelopeBtn.addEventListener("click", () => {
